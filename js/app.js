@@ -1719,12 +1719,15 @@ function cardNetwork(k) {
   if (sk === 'mandiri-pertamina' || t.includes('master')) return 'mastercard';
   return '';
 }
-/** Bar pemakaian limit dengan logo jaringan kartu di sisi kiri */
-function usageBar(k, pct) {
-  const net = cardNetwork(k), p = Math.max(0, Math.min(100, num(pct)));
-  if (!net) return `<div class="bar ${p > 80 ? 'bad' : ''}"><span style="width:${p}%"></span></div>`;
-  return `<div class="bar-net-row"><i class="bar-net-ic net-${net}"><img src="img/net-${net}.png?v=1" alt="${net === 'jcb' ? 'JCB' : 'Mastercard'}"></i>
-    <div class="bar bar-net ${p > 80 ? 'bad' : ''}" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100" aria-label="Pemakaian limit ${p}%"><span style="width:${p}%"></span></div></div>`;
+/** Blok pemakaian: logo jaringan di kiri; di kanannya Pemakaian (atas), bar, Sisa limit (bawah) */
+function usageBlock(k, i) {
+  const net = cardNetwork(k), p = Math.max(0, Math.min(100, num(i.pct)));
+  const col = `<div class="usage-col">
+      <div class="kv" style="padding-top:0"><span>Pemakaian <b style="color:var(--text)">${rp(i.pakai)}</b></span><span class="pill ${p > 80 ? 'pill-bad' : p > 30 ? 'pill-warn' : 'pill-ok'}">${i.pct}%</span></div>
+      <div class="bar ${p > 80 ? 'bad' : ''}" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100" aria-label="Pemakaian limit ${p}%"><span style="width:${p}%"></span></div>
+      <div class="kv" style="padding-bottom:0"><span>Sisa limit</span><b>${rp(i.sisa)}</b></div>
+    </div>`;
+  return net ? `<div class="usage-net"><i class="bar-net-ic net-${net}"><img src="img/net-${net}.png?v=1" alt="${net === 'jcb' ? 'JCB' : 'Mastercard'}"></i>${col}</div>` : col;
 }
 function billStatusPill(b) {
   if (!b) return '<span class="pill pill-gray">Belum ada tagihan</span>';
@@ -1762,11 +1765,7 @@ function renderKartu() {
           <div class="cc-line-main"><h3>${esc(k.Nama)}</h3><p>${esc(k.Bank || '')} • •••• ${esc(k.Digit4)}</p></div>
           <div class="cc-line-limit"><small>Limit</small><b>${rp(i.limit)}</b></div>
         </div>
-        <div class="subbox" style="margin-top:14px">
-          <div class="kv" style="padding-top:0"><span>Pemakaian <b style="color:var(--text)">${rp(i.pakai)}</b></span><span class="pill ${i.pct > 80 ? 'pill-bad' : i.pct > 30 ? 'pill-warn' : 'pill-ok'}">${i.pct}%</span></div>
-          ${usageBar(k, i.pct)}
-          <div class="kv" style="padding-bottom:0"><span>Sisa limit</span><b>${rp(i.sisa)}</b></div>
-        </div>
+        <div class="subbox" style="margin-top:14px">${usageBlock(k, i)}</div>
         <div class="bill-box">
           <div class="kv" style="padding-top:0"><b style="text-align:left"><i class="bi bi-calendar3"></i> Tagihan ${b ? fmtYm(b.Periode) : 'periode berjalan'}</b>${billStatusPill(b)}</div>
           ${b ? `<div class="kv"><span>Total tagihan</span><b class="big">${rp(b.Total)}</b></div>
