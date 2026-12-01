@@ -1719,12 +1719,12 @@ function cardNetwork(k) {
   if (sk === 'mandiri-pertamina' || t.includes('master')) return 'mastercard';
   return '';
 }
-/** Bar pemakaian limit dengan logo jaringan kartu yang ikut bergerak di ujung isian */
+/** Bar pemakaian limit dengan logo jaringan kartu di sisi kiri */
 function usageBar(k, pct) {
   const net = cardNetwork(k), p = Math.max(0, Math.min(100, num(pct)));
   if (!net) return `<div class="bar ${p > 80 ? 'bad' : ''}"><span style="width:${p}%"></span></div>`;
-  return `<div class="bar bar-net ${p > 80 ? 'bad' : ''}" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100" aria-label="Pemakaian limit ${p}%">
-    <span style="width:${p}%"></span><i class="bar-net-ic net-${net}" style="left:clamp(26px, ${p}%, calc(100% - 26px))"><img src="img/net-${net}.png?v=1" alt="${net === 'jcb' ? 'JCB' : 'Mastercard'}"></i></div>`;
+  return `<div class="bar-net-row"><i class="bar-net-ic net-${net}"><img src="img/net-${net}.png?v=1" alt="${net === 'jcb' ? 'JCB' : 'Mastercard'}"></i>
+    <div class="bar bar-net ${p > 80 ? 'bad' : ''}" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100" aria-label="Pemakaian limit ${p}%"><span style="width:${p}%"></span></div></div>`;
 }
 function billStatusPill(b) {
   if (!b) return '<span class="pill pill-gray">Belum ada tagihan</span>';
