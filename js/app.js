@@ -1712,6 +1712,20 @@ function ccVisual(k, i) {
     <div class="cc-bottom"><div class="cc-num">•••• ${esc(k.Digit4)}</div><div class="cc-limit">LIMIT<b>${rp(i.limit)}</b></div></div>
   </div>`;
 }
+/** Jaringan kartu (logo di bar pemakaian): dari desain kartu atau nama/bank */
+function cardNetwork(k) {
+  const sk = cardSkin(k), t = `${k.Nama} ${k.Bank}`.toLowerCase();
+  if (sk === 'mandiri-jcb' || t.includes('jcb')) return 'jcb';
+  if (sk === 'mandiri-pertamina' || t.includes('master')) return 'mastercard';
+  return '';
+}
+/** Bar pemakaian limit dengan logo jaringan kartu yang ikut bergerak di ujung isian */
+function usageBar(k, pct) {
+  const net = cardNetwork(k), p = Math.max(0, Math.min(100, num(pct)));
+  if (!net) return `<div class="bar ${p > 80 ? 'bad' : ''}"><span style="width:${p}%"></span></div>`;
+  return `<div class="bar bar-net ${p > 80 ? 'bad' : ''}" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100" aria-label="Pemakaian limit ${p}%">
+    <span style="width:${p}%"></span><i class="bar-net-ic net-${net}" style="left:clamp(26px, ${p}%, calc(100% - 26px))"><img src="img/net-${net}.png?v=1" alt="${net === 'jcb' ? 'JCB' : 'Mastercard'}"></i></div>`;
+}
 function billStatusPill(b) {
   if (!b) return '<span class="pill pill-gray">Belum ada tagihan</span>';
   if (b.Status === 'Lunas') return '<span class="pill pill-ok pill-dot">Lunas</span>';
@@ -1744,10 +1758,13 @@ function renderKartu() {
     ${cards.length ? `<div class="grid g-2">${infos.map(({ k, i }) => {
       const b = i.bill;
       return `<div class="card">
-        ${ccVisual(k, i)}
-        <div class="subbox" style="margin-top:16px">
+        <div class="cc-line">
+          <div class="cc-line-main"><h3>${esc(k.Nama)}</h3><p>${esc(k.Bank || '')} • •••• ${esc(k.Digit4)}</p></div>
+          <div class="cc-line-limit"><small>Limit</small><b>${rp(i.limit)}</b></div>
+        </div>
+        <div class="subbox" style="margin-top:14px">
           <div class="kv" style="padding-top:0"><span>Pemakaian <b style="color:var(--text)">${rp(i.pakai)}</b></span><span class="pill ${i.pct > 80 ? 'pill-bad' : i.pct > 30 ? 'pill-warn' : 'pill-ok'}">${i.pct}%</span></div>
-          <div class="bar ${i.pct > 80 ? 'bad' : ''}"><span style="width:${i.pct}%"></span></div>
+          ${usageBar(k, i.pct)}
           <div class="kv" style="padding-bottom:0"><span>Sisa limit</span><b>${rp(i.sisa)}</b></div>
         </div>
         <div class="bill-box">
