@@ -291,7 +291,9 @@ function addDays(s, n) { const d = toDate(s); d.setDate(d.getDate() + n); return
 function cetakDate(k, P) { return dateInYm(P, num(k.TglCetak) || 1); }
 function periodOf(k, dateStr) { const P = ym(dateStr); return dateStr <= cetakDate(k, P) ? P : ymAdd(P, 1); }
 function cycleRange(k, P) { return { start: addDays(cetakDate(k, ymAdd(P, -1)), 1), end: cetakDate(k, P) }; }
-function lastClosedPeriod(k) { const P = thisYm(); return daysUntil(cetakDate(k, P)) <= 0 ? P : ymAdd(P, -1); }
+/** Periode terakhir yang sudah tutup buku. Tanggal cetak masih termasuk siklus berjalan;
+    tagihan tercetak & cicilan bertambah 1 bulan mulai sehari setelahnya (mis. cetak tgl 5 → berlaku tgl 6). */
+function lastClosedPeriod(k) { const P = thisYm(); return daysUntil(cetakDate(k, P)) < 0 ? P : ymAdd(P, -1); }
 function cardCharges(k) { return S.data.Transaksi.filter(t => t.Jenis === 'Pengeluaran' && t.SumberDana === k.ID); }
 function cycleTx(k, P) { return cardCharges(k).filter(t => periodOf(k, t.Tanggal) === P).sort((a, b) => b.Tanggal.localeCompare(a.Tanggal)); }
 
@@ -329,7 +331,7 @@ function kartuInfo(k) {
     if (t.Jenis === 'Pembayaran Kartu' && t.Referensi === k.ID) payments += num(t.Nominal);
     if (t.Jenis !== 'Pengeluaran' || t.SumberDana !== k.ID) return;
     const P = periodOf(k, t.Tanggal);
-    if (P >= openP) { openTotal += num(t.Nominal); openTx.push(t); }
+    if (P >= openP && !billed.has(P)) { openTotal += num(t.Nominal); openTx.push(t); }
     else if (!billed.has(P)) orphan += num(t.Nominal);
   });
   const cicilan = S.data.Cicilan.filter(c => c.KartuID === k.ID).map(c => Object.assign({ c }, cicilanInfo(c)));
