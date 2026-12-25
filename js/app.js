@@ -1464,12 +1464,12 @@ function renderDashboard() {
         <div class="chips">${S.data.Akun.filter(isActive).map(a => `<span class="chip-acc">${esc(a.Nama)}: ${rpShort(saldoAkun(a))}</span>`).join('') || '<span class="chip-acc">Belum ada akun</span>'}</div>
       </div>
       <div class="card">
-        <div class="stat-top"><span class="stat-label">Pemasukan bulan ini</span><span class="ic-sq sm ic-ok"><i class="bi bi-arrow-down-left"></i></span></div>
+        <div class="stat-top"><span class="stat-label stat-ic"><i class="bi bi-arrow-down-left" style="color:var(--success)" aria-hidden="true"></i>Pemasukan bulan ini</span></div>
         <div class="stat-value">${money(t.inc)}</div>
         <div class="stat-foot">${trend != null ? `<span class="pill ${trend >= 0 ? 'pill-ok' : 'pill-bad'}"><i class="bi bi-graph-${trend >= 0 ? 'up' : 'down'}-arrow"></i> ${trend > 0 ? '+' : ''}${trend}%</span><span>dari bulan lalu</span>` : `<span>${t.nIn} transaksi masuk</span>`}</div>
       </div>
       <div class="card">
-        <div class="stat-top"><span class="stat-label">Pengeluaran bulan ini</span><span class="ic-sq sm ic-bad"><i class="bi bi-arrow-up-right"></i></span></div>
+        <div class="stat-top"><span class="stat-label stat-ic"><i class="bi bi-arrow-up-right" style="color:var(--danger)" aria-hidden="true"></i>Pengeluaran bulan ini</span></div>
         <div class="stat-value">${money(t.exp)}</div>
         <div class="stat-foot"><span>${expRatio}% dari pemasukan</span><div class="bar dark" style="width:80px"><span style="width:${Math.min(100, expRatio)}%"></span></div></div>
       </div>

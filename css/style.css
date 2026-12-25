@@ -871,3 +871,5 @@ body.sb-collapsed .nav-dd .dd-caret { display: none; }
 @media (max-width: 767px) {
   #page-transaksi .page-head { flex-wrap: nowrap; align-items: flex-end; margin-bottom: 16px; }
 }
+.stat-label.stat-ic { display: flex; align-items: flex-start; gap: 6px; }
+.stat-label.stat-ic i { font-size: 15px; line-height: 1.1; flex-shrink: 0; -webkit-text-stroke: .4px currentColor; }
