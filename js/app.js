@@ -2505,7 +2505,7 @@ function renderPengaturan() {
   let content = '';
   const listCard = (title, sub, sheet, rows, cols) => `<div class="card flush">
     <div class="card-head"><div><h3>${title}</h3><p>${sub}</p></div><button class="btn btn-primary btn-sm" onclick="openCrud('${sheet}')"><i class="bi bi-plus-lg"></i> Tambah</button></div>
-    ${rows.length ? `<div class="table-wrap" style="margin-top:12px"><table class="tbl responsive"><thead><tr>${cols.map(c => `<th class="${c.r ? 'r' : ''}">${c.h}</th>`).join('')}<th class="r">Aksi</th></tr></thead>
+    ${rows.length ? `<div class="table-wrap" style="margin-top:12px"><table class="tbl responsive tbl-set"><thead><tr>${cols.map(c => `<th class="${c.r ? 'r' : ''}">${c.h}</th>`).join('')}<th class="r">Aksi</th></tr></thead>
       <tbody>${rows.map(r => `<tr class="${isActive(r) ? '' : 'inactive'}">${cols.map(c => `<td class="${c.r ? 'r' : ''} ${c.m || ''}">${c.f(r)}</td>`).join('')}
         <td class="r"><div class="row-actions"><button class="btn-icon" onclick="openCrud('${sheet}','${r.ID}')" aria-label="Ubah"><i class="bi bi-pencil"></i></button><button class="btn-icon danger" onclick="deleteRow('${sheet}','${r.ID}','${jsq(r.Nama)}')" aria-label="Hapus"><i class="bi bi-trash"></i></button></div></td></tr>`).join('')}</tbody></table></div>`
       : `<div style="padding:0 24px 24px">${emptyState('bi-inbox', 'Belum ada data', 'Klik Tambah untuk mulai.')}</div>`}</div>`;

@@ -839,3 +839,12 @@ body.sb-collapsed .nav-dd .dd-caret { display: none; }
   .tbl-lg td.r .row-actions { justify-content: flex-end; gap: 4px; }
   .tbl-lg td.r .row-actions .pill { font-size: 11px; padding: 3px 9px; }
 }
+/* Daftar di Pengaturan (HP): info kanan sebaris dengan nama, tombol ubah/hapus sebaris dengan baris kedua */
+@media (max-width: 767px) {
+  table.tbl.responsive.tbl-set tr { grid-template-rows: auto auto; row-gap: 0; }
+  table.tbl.responsive.tbl-set td:first-child { grid-row: 1 / span 2; align-self: center; }
+  table.tbl.responsive.tbl-set td:not(:first-child):not(.hide-m):not(:last-child) { text-align: right; align-self: end; }
+  table.tbl.responsive.tbl-set td:last-child { align-self: start; }
+  table.tbl.responsive.tbl-set td:last-child .row-actions { justify-content: flex-end; gap: 2px; }
+  table.tbl.responsive.tbl-set td:last-child .btn-icon { width: 34px; height: 30px; }
+}
