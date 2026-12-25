@@ -809,3 +809,6 @@ body.sb-collapsed .nav-dd .dd-caret { display: none; }
 .tx-edit { width: 30px; height: 30px; font-size: 13px; flex-shrink: 0; }
 .tx-gap { width: 30px; flex-shrink: 0; }
 .tx-ico { font-size: 17px; width: 22px; text-align: center; flex-shrink: 0; }
+/* Hanya tanggal yang tebal di daftar transaksi kartu */
+.tx-t, .tx-amt { font-weight: 400; }
+.tx-day-head > span b { font-weight: 400; }
