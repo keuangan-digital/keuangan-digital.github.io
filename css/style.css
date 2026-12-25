@@ -874,3 +874,20 @@ body.sb-collapsed .nav-dd .dd-caret { display: none; }
 .stat-label.stat-ic { display: flex; align-items: flex-start; gap: 6px; }
 .stat-label.stat-ic i { font-size: 15px; line-height: 1.1; flex-shrink: 0; -webkit-text-stroke: .4px currentColor; }
 .stat-plain-ic { font-size: 22px; line-height: 1; }
+
+/* Daftar langganan per metode bayar */
+.lg-groups { display: flex; flex-direction: column; gap: 12px; padding: 12px 24px 22px; }
+.lg-group { border: 1px solid var(--border); border-radius: 16px; padding: 4px 14px; background: var(--surface); }
+.lg-gh { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 2px 10px; padding: 10px 0 8px; border-bottom: 1px solid var(--border); }
+.lg-gh > b { display: flex; align-items: center; gap: 8px; font-size: 14px; min-width: 0; flex: 1 1 auto; }
+.lg-gh > b i { color: var(--primary); }
+.lg-gh span { font-size: 12px; color: var(--text-2); white-space: nowrap; }
+.lg-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px dashed var(--border); cursor: pointer; }
+.lg-row:last-child { border-bottom: 0; }
+.lg-row:hover .tx-t { color: var(--primary-ink, #B85400); }
+.lg-row.off { opacity: .6; }
+.lg-row .tx-t { font-weight: 400; display: flex; align-items: center; gap: 6px; }
+.lg-row .tx-s i { font-size: 12px; color: var(--primary); }
+.lg-row .tx-amt { font-weight: 400; }
+.lg-th { font-size: 10px; padding: 1px 7px; }
+@media (max-width: 767px) { .lg-groups { padding: 10px 14px 16px; } .lg-group { padding: 2px 12px; } }

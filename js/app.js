@@ -1968,20 +1968,25 @@ function tabLangganan(L) {
     <div class="card flush">
       <div class="card-head"><div><h3>Daftar Langganan</h3><p>${L.length} layanan terdaftar</p></div></div>
       ${auto ? `<div class="callout" style="margin:12px 24px 0"><i class="bi bi-credit-card"></i><div>Langganan yang dibayar pakai <b>kartu kredit</b> didebit otomatis pada tanggal perpanjangan: pengeluarannya tercatat ke kartu dan tanggalnya maju sendiri. Pembayarannya ikut <b>tagihan kartu</b>, jadi tidak perlu ditandai lunas satu per satu.</div></div>` : ''}
-      ${L.length ? `<div class="table-wrap" style="margin-top:12px"><table class="tbl responsive tbl-lg">
-        <thead><tr><th>Layanan</th><th class="r">Biaya &amp; siklus</th><th>Perpanjangan berikutnya</th><th>Metode bayar</th><th>Pengingat</th><th>Status</th><th class="r">Aksi</th></tr></thead>
-        <tbody>${sorted.map(l => {
-          const on = isActive(l), d = daysUntil(l.TglTagih);
-          return `<tr class="${on ? '' : 'inactive'}">
-            <td><div class="cell-main"><i class="bi bi-play-btn tx-ico" style="color:var(--primary)" aria-hidden="true"></i><div><b ${on ? '' : 'style="text-decoration:line-through"'}>${esc(l.Nama)}</b><small>${esc(l.Keterangan || '')}</small></div></div></td>
-            <td class="r"><b>${rp(l.Nominal)}</b>${l.Siklus === 'Tahunan' ? '<br><span class="pill pill-orange" style="margin-top:4px">Tahunan</span>' : ''}</td>
-            <td class="lg-date">${on ? `<span class="nowrap">${fmtDate(l.TglTagih)}</span> ${isCardPaid(l) ? autoPill(d) : duePill(d)}` : '<span class="muted">Dihentikan</span>'}</td>
-            <td class="hide-m"><span class="pill pill-gray"><i class="bi ${kartu(l.DibayarPakai) ? 'bi-credit-card' : 'bi-bank'}"></i> ${esc(sourceName(l.DibayarPakai))}</span></td>
-            <td class="hide-m"><i class="bi bi-alarm" style="color:var(--primary)"></i> H-${remindDays(l)}</td>
-            <td class="hide-m">${on ? '<span class="pill pill-ok">Aktif</span>' : '<span class="pill pill-gray">Berhenti</span>'}</td>
-            <td class="r"><div class="row-actions">${on && isCardPaid(l) ? `<span class="pill pill-orange" title="Didebit otomatis ke kartu; dibayar lewat tagihan kartu"><i class="bi bi-arrow-repeat"></i> Auto-debit</span>` : on ? `<button class="btn btn-primary btn-xs" onclick="openMarkPaid('langganan','${l.ID}')">Tandai Lunas</button>` : `<button class="btn btn-secondary btn-xs" onclick="commit([up('Langganan', Object.assign({}, findBy('Langganan','${l.ID}'), {Status:'Aktif'}))],'Langganan diaktifkan')">Reaktifkan</button>`}
-              <button class="btn-icon" onclick="openCrud('Langganan','${l.ID}')" aria-label="Ubah"><i class="bi bi-pencil"></i></button></div></td>
-          </tr>`; }).join('')}</tbody></table></div>`
+      ${L.length ? `<div class="lg-groups">${(() => {
+        const groups = {}, order = [];
+        sorted.forEach(l => { const key = isActive(l) ? (l.DibayarPakai || '-') : '__off'; if (!groups[key]) { groups[key] = []; order.push(key); } groups[key].push(l); });
+        order.sort((a, b) => (a === '__off') - (b === '__off') || (kartu(b) ? 1 : 0) - (kartu(a) ? 1 : 0) || sourceName(a).localeCompare(sourceName(b)));
+        const when = d => d < 0 ? `<span style="color:var(--danger-ink)">terlambat ${-d} hari</span>` : d === 0 ? '<span style="color:var(--warning-ink)">hari ini</span>' : d === 1 ? '<span style="color:var(--warning-ink)">besok</span>' : `${d} hari lagi`;
+        return order.map(key => {
+          const rows = groups[key], off = key === '__off', isK = !off && kartu(key);
+          const tot = rows.reduce((a2, l) => a2 + (l.Siklus === 'Tahunan' ? num(l.Nominal) / 12 : num(l.Nominal)), 0);
+          return `<div class="lg-group"><div class="lg-gh"><b><i class="bi ${off ? 'bi-pause-circle' : isK ? 'bi-credit-card' : 'bi-bank'}" aria-hidden="true"></i>${off ? 'Dihentikan' : esc(sourceName(key))}</b><span>${rows.length} layanan${off ? '' : ` • <b>${rp(Math.round(tot))}</b>/bln`}</span></div>
+            ${rows.map(l => { const d = daysUntil(l.TglTagih), card = isCardPaid(l);
+              const act = off ? `<button class="btn btn-secondary btn-xs" onclick="event.stopPropagation(); commit([up('Langganan', Object.assign({}, findBy('Langganan','${l.ID}'), {Status:'Aktif'}))],'Langganan diaktifkan')">Aktifkan</button>`
+                : card ? '' : `<button class="btn btn-primary btn-xs" onclick="event.stopPropagation(); openMarkPaid('langganan','${l.ID}')">Lunas</button>`;
+              return `<div class="lg-row ${off ? 'off' : ''}" onclick="openCrud('Langganan','${l.ID}')" role="button" tabindex="0" title="Ketuk untuk mengubah">
+                <i class="bi bi-play-btn tx-ico" style="color:var(--primary)" aria-hidden="true"></i>
+                <div class="r-main"><div class="tx-t">${esc(l.Nama)}${l.Siklus === 'Tahunan' ? ' <span class="pill pill-orange lg-th">Tahunan</span>' : ''}</div>
+                  <div class="tx-s">${off ? 'Dihentikan' : `${fmtDate(l.TglTagih)} • ${when(d)}${card ? ' <i class="bi bi-arrow-repeat" title="Auto-debit" aria-label="auto-debit"></i>' : ''}`}</div></div>
+                <div class="tx-amt">${rp(l.Nominal)}</div>${act}</div>`; }).join('')}</div>`;
+        }).join('');
+      })()}</div>`
         : `<div style="padding:0 24px 24px">${emptyState('bi-collection-play', 'Belum ada langganan', 'Tambahkan Microsoft 365, Netflix, dan layanan lain agar tidak terlewat.', `<button class="btn btn-primary" onclick="openCrud('Langganan')"><i class="bi bi-plus-lg"></i> Tambah Langganan</button>`)}</div>`}
     </div>`;
 }
