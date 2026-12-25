@@ -187,16 +187,29 @@ async function flushQueue() {
   }
 }
 
+/** Koneksi ke GAS kadang gagal sesaat (server "bangun tidur", sinyal HP baru pulih) → coba ulang dulu */
+async function apiRetry(fn, tries) {
+  const wait = [1500, 4000, 8000];
+  for (let i = 0; ; i++) {
+    try { return await api(fn); }
+    catch (e) {
+      const net = !e.auth && /terhubung|terlalu lama|Server merespons 5/i.test(e.message);
+      if (!net || i >= (tries || 3) - 1) throw e;
+      await new Promise(r => setTimeout(r, wait[i] || 8000));
+    }
+  }
+}
+
 async function loadFromServer(silent) {
   if (!silent) setSync('sync');
   try {
-    const res = await api('getAllData');
+    const res = await apiRetry('getAllData', 4);
     if (!res || !res.success) throw new Error(res ? res.message : 'Tidak ada respons');
     const fresh = emptyData();
     SHEETS.forEach(s => { fresh[s] = (res.data.tables[s] || []).map(r => normalizeRec(s, r)); });
     S.data = fresh;
     S.queue.forEach(q => applyOps(q.ops)); // perubahan yang belum tersinkron tetap tampil
-    S.ready = true;
+    S.ready = true; S.offlineToast = false;
     saveSnapshot();
     renderAll();
     setSync(S.queue.length ? 'sync' : 'ok');
@@ -204,7 +217,11 @@ async function loadFromServer(silent) {
     setSync('err', err.message);
     if (err.auth) return;
     if (!S.ready) renderBootError(err.message);
-    else toast('Menampilkan data tersimpan di perangkat. ' + err.message, 'warning');
+    else if (!S.offlineToast) {
+      S.offlineToast = true; // cukup sekali per sesi; titik status tetap menandai belum tersinkron
+      toast(navigator.onLine === false ? 'Sedang offline. Menampilkan data tersimpan di perangkat.' : 'Server belum bisa dihubungi. Menampilkan data tersimpan di perangkat; akan dicoba lagi otomatis.', 'warning');
+    }
+    if (!S.reloadTimer) S.reloadTimer = setTimeout(() => { S.reloadTimer = 0; loadFromServer(true); }, 30000);
   }
 }
 
@@ -2822,7 +2839,7 @@ async function submitChangePassword(e) {
 function bindGlobal() {
   $$('[data-nav]').forEach(b => b.addEventListener('click', () => { if (b.id === 'setDdBtn') { toggleSetDropdown('side'); return; } closeAllOverlays(); navigateTo(b.dataset.nav); }));
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAllOverlays(); });
-  window.addEventListener('online', flushQueue);
+  window.addEventListener('online', () => { flushQueue(); if (S.ready && !S.queue.length) loadFromServer(true); });
   window.addEventListener('resize', debounce(() => { if (S.page === 'transaksi') renderTrxResults(); }, 300));
   // Muat ulang data saat kembali ke tab setelah lama (mis. ganti hari)
   let hiddenAt = 0;
