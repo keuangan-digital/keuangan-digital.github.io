@@ -1953,14 +1953,14 @@ function tabLangganan(L) {
     <div class="card flush">
       <div class="card-head"><div><h3>Daftar Langganan</h3><p>${L.length} layanan terdaftar</p></div></div>
       ${auto ? `<div class="callout" style="margin:12px 24px 0"><i class="bi bi-credit-card"></i><div>Langganan yang dibayar pakai <b>kartu kredit</b> didebit otomatis pada tanggal perpanjangan: pengeluarannya tercatat ke kartu dan tanggalnya maju sendiri. Pembayarannya ikut <b>tagihan kartu</b>, jadi tidak perlu ditandai lunas satu per satu.</div></div>` : ''}
-      ${L.length ? `<div class="table-wrap" style="margin-top:12px"><table class="tbl responsive">
+      ${L.length ? `<div class="table-wrap" style="margin-top:12px"><table class="tbl responsive tbl-lg">
         <thead><tr><th>Layanan</th><th class="r">Biaya &amp; siklus</th><th>Perpanjangan berikutnya</th><th>Metode bayar</th><th>Pengingat</th><th>Status</th><th class="r">Aksi</th></tr></thead>
         <tbody>${sorted.map(l => {
           const on = isActive(l), d = daysUntil(l.TglTagih);
           return `<tr class="${on ? '' : 'inactive'}">
-            <td><div class="cell-main"><span class="ic-sq sm"><i class="bi bi-play-btn"></i></span><div><b ${on ? '' : 'style="text-decoration:line-through"'}>${esc(l.Nama)}</b><small>${esc(l.Keterangan || '')}</small></div></div></td>
+            <td><div class="cell-main"><i class="bi bi-play-btn tx-ico" style="color:var(--primary)" aria-hidden="true"></i><div><b ${on ? '' : 'style="text-decoration:line-through"'}>${esc(l.Nama)}</b><small>${esc(l.Keterangan || '')}</small></div></div></td>
             <td class="r"><b>${rp(l.Nominal)}</b><br><span class="pill ${l.Siklus === 'Tahunan' ? 'pill-orange' : 'pill-gray'}" style="margin-top:4px">${esc(l.Siklus)}</span></td>
-            <td class="m-full">${on ? `${fmtDate(l.TglTagih)} ${isCardPaid(l) ? autoPill(d) : duePill(d)}` : '<span class="muted">Dihentikan</span>'}</td>
+            <td class="lg-date">${on ? `<span class="nowrap">${fmtDate(l.TglTagih)}</span> ${isCardPaid(l) ? autoPill(d) : duePill(d)}` : '<span class="muted">Dihentikan</span>'}</td>
             <td class="hide-m"><span class="pill pill-gray"><i class="bi ${kartu(l.DibayarPakai) ? 'bi-credit-card' : 'bi-bank'}"></i> ${esc(sourceName(l.DibayarPakai))}</span></td>
             <td class="hide-m"><i class="bi bi-alarm" style="color:var(--primary)"></i> H-${remindDays(l)}</td>
             <td class="hide-m">${on ? '<span class="pill pill-ok">Aktif</span>' : '<span class="pill pill-gray">Berhenti</span>'}</td>

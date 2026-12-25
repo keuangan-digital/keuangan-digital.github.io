@@ -832,3 +832,10 @@ body.sb-collapsed .nav-dd .dd-caret { display: none; }
   .tbl-trx.by-date tr.tbl-day { display: block; padding: 10px 16px 6px !important; background: var(--surface-2); border-bottom: 1px solid var(--border); }
   .tbl-trx.by-date tr.tbl-day td { padding: 0 !important; background: none; }
 }
+/* Daftar langganan: tanggal sebaris dengan Auto-debit & pensil (HP) */
+@media (max-width: 767px) {
+  .tbl-lg td.lg-date { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
+  .tbl-lg td.lg-date .pill { font-size: 11px; padding: 2px 8px; }
+  .tbl-lg td.r .row-actions { justify-content: flex-end; gap: 4px; }
+  .tbl-lg td.r .row-actions .pill { font-size: 11px; padding: 3px 9px; }
+}
