@@ -214,12 +214,13 @@ async function loadFromServer(silent) {
     renderAll();
     setSync(S.queue.length ? 'sync' : 'ok');
   } catch (err) {
+    console.warn('[loadFromServer]', err);
     setSync('err', err.message);
     if (err.auth) return;
     if (!S.ready) renderBootError(err.message);
     else if (!S.offlineToast) {
       S.offlineToast = true; // cukup sekali per sesi; titik status tetap menandai belum tersinkron
-      toast(navigator.onLine === false ? 'Sedang offline. Menampilkan data tersimpan di perangkat.' : 'Server belum bisa dihubungi. Menampilkan data tersimpan di perangkat; akan dicoba lagi otomatis.', 'warning');
+      toast(navigator.onLine === false ? 'Sedang offline. Menampilkan data tersimpan di perangkat.' : 'Server belum bisa dihubungi (' + err.message.replace(/\.$/, '') + '). Menampilkan data tersimpan; dicoba lagi otomatis.', 'warning');
     }
     if (!S.reloadTimer) S.reloadTimer = setTimeout(() => { S.reloadTimer = 0; loadFromServer(true); }, 30000);
   }
@@ -714,7 +715,7 @@ function reminderRow(r, compact) {
 
 /** Baris pengingat dashboard: kotak tanggal di kiri; ketuk untuk memunculkan tombol aksi */
 function remDateRow(r) {
-  const d = toDate(r.due), st = r.days <= 0 ? 'bad' : r.days <= 3 ? 'warn' : '';
+  const d = toDate(r.due) || new Date(), st = r.days <= 0 ? 'bad' : r.days <= 3 ? 'warn' : '';
   const when = r.days < 0 ? `${-r.days} hari lalu` : r.days === 0 ? 'hari ini' : r.days === 1 ? 'besok' : `${r.days} hari lagi`;
   const action = r.type === 'input-kartu'
     ? `<button class="btn btn-secondary btn-xs" onclick="event.stopPropagation(); openBillInput('${r.id}')">Input tagihan</button>`
