@@ -1425,6 +1425,10 @@ function catRows(m, limit) {
     const rest = rows.slice(limit - 1);
     rows = rows.slice(0, limit - 1).concat([{ id: 'other', nama: 'Lainnya', warna: '#C9C9CF', total: rest.reduce((s, r) => s + r.total, 0), n: rest.reduce((s, r) => s + r.n, 0) }]);
   }
+  /* Warna donat dibedakan jelas per urutan (bukan warna kategori yang sering mirip) */
+  const PAL = ['#FF7A00', '#2563EB', '#16A34A', '#9333EA', '#E11D48', '#0891B2', '#EAB308', '#78716C'];
+  let pi = 0;
+  rows.forEach(r => { r.warna = r.id === 'other' ? '#A8A29E' : PAL[pi++ % PAL.length]; });
   const sum = rows.reduce((s, r) => s + r.total, 0);
   rows.forEach(r => { r.pct = sum ? Math.round(r.total / sum * 1000) / 10 : 0; });
   return { rows, sum };
