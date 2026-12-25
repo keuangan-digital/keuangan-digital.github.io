@@ -1825,29 +1825,31 @@ function renderKartu() {
         </div>
       </div>`; }).join('')}</div>`
       : `<div class="card">${emptyState('bi-credit-card-2-front', 'Belum ada kartu kredit', 'Tambahkan kartu untuk memantau tagihan, limit, dan sisa cicilan.', `<button class="btn btn-primary" onclick="openCrud('Kartu_Kredit')"><i class="bi bi-plus-lg"></i> Tambah Kartu</button>`)}</div>`}
-    ${cicilanTable(cic, 'Daftar Cicilan (Semua Kartu)')}`;
+    ${cicilanTable(cic, 'Daftar Cicilan')}`;
 }
 
 function cicilanTable(cic, title) {
   const aktif = cic.filter(x => !x.lunas);
+  const ring = x => `<span class="cc-ring ${x.lunas ? 'ok' : ''}" style="--p:${x.pct}" aria-label="Bulan ke-${x.paid} dari ${x.tenor}"><span>${x.lunas ? '<i class="bi bi-check-lg"></i>' : `${x.paid}/${x.tenor}`}</span></span>`;
+  const row = x => `<div class="lg-row cc-row ${x.lunas ? 'off' : ''}" onclick="openCicilanForm('${x.c.ID}')" role="button" tabindex="0" title="Ketuk untuk mengubah">
+      ${ring(x)}
+      <div class="r-main"><div class="tx-t">${esc(x.c.Barang)}</div>
+        <div class="tx-s">${x.lunas ? 'Lunas' : `Sisa ${x.sisaBulan} bln<span class="hide-sm"> • sisa pokok ${rp(x.sisaPokok)}</span>`}${x.c.Catatan ? ' • ' + esc(x.c.Catatan) : ''}</div></div>
+      <div class="tx-amt">${rp(x.c.PerBulan)}</div></div>`;
+  const groups = {}, order = [];
+  cic.forEach(x => { const key = x.c.KartuID || '-'; if (!groups[key]) { groups[key] = []; order.push(key); } groups[key].push(x); });
+  order.sort((a, b) => { const ka = kartu(a), kb = kartu(b); return (ka ? ka.Nama : '~').localeCompare(kb ? kb.Nama : '~'); });
   return `<div class="card flush" style="margin-top:20px">
-    <div class="card-head">
-      <div class="card-title-ic"><span class="ic-sq sm"><i class="bi bi-list-check"></i></span><div><h3>${esc(title)}</h3><p>Sisa bulan & pokok dihitung otomatis dari bulan berjalan</p></div></div>
-      <div style="text-align:right"><div class="hint">Total kewajiban bulanan</div><b class="num" style="font-size:18px;color:var(--primary-ink)">${rp(aktif.reduce((s, x) => s + num(x.c.PerBulan), 0))}</b></div>
+    <div class="card-head cc-head">
+      <h3>${esc(title)}</h3>
+      <div class="cc-tot"><span class="hint">per bulan</span> <b class="num">${rp(aktif.reduce((s, x) => s + num(x.c.PerBulan), 0))}</b></div>
     </div>
-    ${cic.length ? `<div class="table-wrap" style="margin-top:16px"><table class="tbl responsive">
-      <thead><tr><th>Barang &amp; kartu</th><th class="r">Harga total</th><th class="r">Cicilan / bln</th><th>Progres</th><th class="r">Sisa pokok</th><th>Status</th><th class="r">Aksi</th></tr></thead>
-      <tbody>${cic.sort((a, b) => a.lunas - b.lunas).map(x => {
-        const k = kartu(x.c.KartuID);
-        return `<tr class="${x.lunas ? 'inactive' : ''}">
-          <td><div class="cell-main"><span class="ic-sq sm"><i class="bi bi-bag"></i></span><div><b>${esc(x.c.Barang)}</b><small>${k ? esc(k.Nama) + ' •' + esc(k.Digit4) : '—'}${x.c.Catatan ? ' • ' + esc(x.c.Catatan) : ''}</small></div></div></td>
-          <td class="r hide-m">${rp(x.c.HargaTotal)}</td>
-          <td class="r"><b>${rp(x.c.PerBulan)}</b></td>
-          <td class="m-full" style="min-width:160px"><div class="kv" style="padding:0 0 4px;font-size:12px"><span>Bulan ke-${x.paid}/${x.tenor}</span><span>Sisa ${x.sisaBulan} bln</span></div><div class="bar ${x.lunas ? 'ok' : ''}"><span style="width:${x.pct}%"></span></div></td>
-          <td class="r hide-m"><b style="color:var(--primary-ink)">${rp(x.sisaPokok)}</b></td>
-          <td class="hide-m">${x.lunas ? '<span class="pill pill-ok">Lunas</span>' : '<span class="pill pill-orange pill-dot">Berjalan</span>'}</td>
-          <td class="r hide-m"><button class="btn-icon" onclick="openCicilanForm('${x.c.ID}')" aria-label="Ubah cicilan"><i class="bi bi-pencil"></i></button></td>
-        </tr>`; }).join('')}</tbody></table></div>`
+    ${cic.length ? `<div class="lg-groups">${order.map(key => {
+        const rows = groups[key].sort((a, b) => a.lunas - b.lunas || a.sisaBulan - b.sisaBulan), k = kartu(key);
+        const act = rows.filter(x => !x.lunas);
+        return `<div class="lg-group"><div class="lg-gh"><b><i class="bi bi-credit-card" aria-hidden="true"></i>${k ? esc(k.Nama) + ' •' + esc(k.Digit4) : 'Tanpa kartu'}</b><span>${act.length} aktif${act.length ? ` • <b>${rp(act.reduce((s, x) => s + num(x.c.PerBulan), 0))}</b>/bln` : ''}</span></div>
+          ${rows.map(row).join('')}</div>`;
+      }).join('')}</div>`
       : `<div style="padding:0 24px 24px">${emptyState('bi-bag-check', 'Belum ada cicilan', 'Catat cicilan 0% atau konversi transaksi per kartu.', `<button class="btn btn-primary" onclick="openCicilanForm()"><i class="bi bi-plus-lg"></i> Tambah Cicilan</button>`)}</div>`}
   </div>`;
 }

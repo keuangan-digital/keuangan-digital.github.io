@@ -900,3 +900,16 @@ body.sb-collapsed .nav-dd .dd-caret { display: none; }
 .fab-item b { font-size: 15px; font-weight: 600; }
 .fab-item small { font-size: 12px; color: var(--text-2); }
 .fab-go { color: var(--text-2); font-size: 13px; }
+
+/* Daftar cicilan: per kartu + lingkaran progres */
+.cc-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.cc-head h3 { margin: 0; }
+.cc-tot { white-space: nowrap; }
+.cc-tot b { font-size: 18px; color: var(--primary-ink, #B85400); }
+.cc-ring { --p: 0; flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+  background: conic-gradient(var(--primary) calc(var(--p) * 1%), var(--surface-2, #EEE) 0); }
+.cc-ring > span { width: 32px; height: 32px; border-radius: 50%; background: var(--surface); display: grid; place-items: center;
+  font-size: 10.5px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+.cc-ring.ok { background: var(--success, #16A34A); }
+.cc-ring.ok > span { color: var(--success, #16A34A); font-size: 15px; }
+.cc-row .tx-amt { white-space: nowrap; }
