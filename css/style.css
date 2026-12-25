@@ -873,3 +873,4 @@ body.sb-collapsed .nav-dd .dd-caret { display: none; }
 }
 .stat-label.stat-ic { display: flex; align-items: flex-start; gap: 6px; }
 .stat-label.stat-ic i { font-size: 15px; line-height: 1.1; flex-shrink: 0; -webkit-text-stroke: .4px currentColor; }
+.stat-plain-ic { font-size: 22px; line-height: 1; }

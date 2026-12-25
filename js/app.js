@@ -1657,9 +1657,9 @@ function renderTrxResults() {
 
   $('#trxResults').innerHTML = `
     <div class="grid g-3 stack-sm">
-      <div class="card"><div class="stat-top"><span class="stat-label">Pemasukan terfilter</span><span class="ic-sq sm ic-ok"><i class="bi bi-arrow-down-left"></i></span></div><div class="stat-value">${money(inc)}</div><div class="hint">${nIn} transaksi masuk</div></div>
-      <div class="card"><div class="stat-top"><span class="stat-label">Pengeluaran terfilter</span><span class="ic-sq sm ic-bad"><i class="bi bi-arrow-up-right"></i></span></div><div class="stat-value">${money(exp)}</div><div class="hint">${nOut} transaksi keluar</div></div>
-      <div class="card"><div class="stat-top"><span class="stat-label">Selisih bersih</span><span class="ic-sq sm"><i class="bi bi-piggy-bank"></i></span></div><div class="stat-value accent">${inc - exp >= 0 ? '+' : ''}${money(inc - exp)}</div><div class="hint"><span class="pill ${inc - exp >= 0 ? 'pill-ok' : 'pill-bad'}">${inc - exp >= 0 ? 'Surplus' : 'Defisit'}</span></div></div>
+      <div class="card"><div class="stat-top"><span class="stat-label stat-ic"><i class="bi bi-arrow-down-left" style="color:var(--success)" aria-hidden="true"></i>Pemasukan terfilter</span></div><div class="stat-value">${money(inc)}</div><div class="hint">${nIn} transaksi masuk</div></div>
+      <div class="card"><div class="stat-top"><span class="stat-label stat-ic"><i class="bi bi-arrow-up-right" style="color:var(--danger)" aria-hidden="true"></i>Pengeluaran terfilter</span></div><div class="stat-value">${money(exp)}</div><div class="hint">${nOut} transaksi keluar</div></div>
+      <div class="card"><div class="stat-top"><span class="stat-label stat-ic"><i class="bi bi-piggy-bank" style="color:var(--primary)" aria-hidden="true"></i>Selisih bersih</span></div><div class="stat-value accent">${inc - exp >= 0 ? '+' : ''}${money(inc - exp)}</div><div class="hint"><span class="pill ${inc - exp >= 0 ? 'pill-ok' : 'pill-bad'}">${inc - exp >= 0 ? 'Surplus' : 'Defisit'}</span></div></div>
     </div>
     <div class="card flush">
       ${list.length ? `<div class="table-wrap"><table class="tbl responsive tbl-trx ${byDate ? 'by-date' : ''}">
@@ -1961,9 +1961,9 @@ function tabLangganan(L) {
   const auto = act.filter(isCardPaid).length;
   const sorted = L.slice().sort((a, b) => (isActive(b) - isActive(a)) || String(a.TglTagih).localeCompare(String(b.TglTagih)));
   return `<div class="grid g-3">
-      <div class="card"><div class="stat-top"><span class="stat-label">Total pengeluaran / bulan</span><span class="ic-sq sm"><i class="bi bi-calendar3"></i></span></div><div class="stat-value">${money(perBln)}</div><div class="hint">Termasuk konversi tahunan ÷ 12</div></div>
-      <div class="card"><div class="stat-top"><span class="stat-label">Proyeksi / tahun</span><span class="ic-sq sm ic-ink"><i class="bi bi-graph-up"></i></span></div><div class="stat-value">${money(perThn)}</div><div class="hint">12 bulan ke depan</div></div>
-      <div class="card"><div class="stat-top"><span class="stat-label">Layanan aktif</span><span class="ic-sq sm ic-ok"><i class="bi bi-collection-play"></i></span></div><div class="stat-value">${act.length} aktif</div><div class="hint">${soon ? `<span style="color:var(--warning-ink)">${soon} perlu dibayar ≤ 7 hari</span>` : `${auto} auto-debit kartu • ${L.length - act.length} dihentikan`}</div></div>
+      <div class="card"><div class="stat-top"><span class="stat-label stat-ic"><i class="bi bi-calendar3" style="color:var(--primary)" aria-hidden="true"></i>Total pengeluaran / bulan</span></div><div class="stat-value">${money(perBln)}</div><div class="hint">Termasuk konversi tahunan ÷ 12</div></div>
+      <div class="card"><div class="stat-top"><span class="stat-label stat-ic"><i class="bi bi-graph-up" style="color:var(--text)" aria-hidden="true"></i>Proyeksi / tahun</span></div><div class="stat-value">${money(perThn)}</div><div class="hint">12 bulan ke depan</div></div>
+      <div class="card"><div class="stat-top"><span class="stat-label stat-ic"><i class="bi bi-collection-play" style="color:var(--success)" aria-hidden="true"></i>Layanan aktif</span></div><div class="stat-value">${act.length} aktif</div><div class="hint">${soon ? `<span style="color:var(--warning-ink)">${soon} perlu dibayar ≤ 7 hari</span>` : `${auto} auto-debit kartu • ${L.length - act.length} dihentikan`}</div></div>
     </div>
     <div class="card flush">
       <div class="card-head"><div><h3>Daftar Langganan</h3><p>${L.length} layanan terdaftar</p></div></div>
@@ -1997,7 +1997,7 @@ function tabRumah(R) {
       const e = estimasiRutin(t), d = daysUntil(t.JatuhTempo), pre = t.Prabayar === 'Ya', auto = isAutoRutin(t);
       const lastAuto = auto ? S.data.Riwayat_Tagihan.filter(r => r.TagihanID === t.ID && String(r.ID).startsWith('RTG-AUTO-')).sort((a, b) => b.TglBayar.localeCompare(a.TglBayar))[0] : null;
       return `<div class="card bill-card" data-kind="${esc(t.Jenis)}">
-        <div class="stat-top"><span class="ic-sq ${icCls[t.Jenis] || ''}"><i class="bi ${icons[t.Jenis] || icons.Lainnya}"></i></span>${auto ? autoPill(d) : pre ? '<span class="pill pill-orange">Prabayar</span>' : duePill(d)}</div>
+        <div class="stat-top"><i class="bi ${icons[t.Jenis] || icons.Lainnya} stat-plain-ic" style="color:var(--primary)" aria-hidden="true"></i>${auto ? autoPill(d) : pre ? '<span class="pill pill-orange">Prabayar</span>' : duePill(d)}</div>
         <div><b style="font-size:16px">${esc(t.Nama)}</b><div class="hint">${t.Jenis === 'PBB' ? 'NOP' : 'ID'}: ${esc(t.NoPelanggan || '—')}</div></div>
         <div class="subbox"><div class="hint">${pre ? 'Rata-rata isi token' : 'Perkiraan tagihan'}${e.n ? ` • avg ${e.n} bln` : ''}</div>
           <div class="amount">${rp(e.val)}<small class="muted" style="font-size:12px;font-weight:600"> /${t.Siklus === 'Tahunan' ? 'thn' : 'bln'}</small></div>
@@ -2049,9 +2049,9 @@ function tabPajak(V) {
     </div>`;
   };
   return `<div class="grid g-3">
-      <div class="card"><div class="stat-top"><span class="stat-label">Total unit aktif</span><span class="ic-sq sm ic-ink"><i class="bi bi-car-front"></i></span></div><div class="stat-value">${act.length} kendaraan</div><div class="hint">${act.filter(v => v.Jenis === 'Motor').length} motor • ${act.filter(v => v.Jenis === 'Mobil').length} mobil</div></div>
-      <div class="card"><div class="stat-top"><span class="stat-label">Jatuh tempo terdekat</span><span class="ic-sq sm ic-warn"><i class="bi bi-hourglass"></i></span></div><div class="stat-value">${dues[0] ? `${Math.max(dues[0].d, 0)} hari lagi` : '—'}</div><div class="hint">${dues[0] ? `${fmtDate(dues[0].date)} (${esc(dues[0].v.Nama)})` : 'Belum ada kendaraan'}</div></div>
-      <div class="card"><div class="stat-top"><span class="stat-label">Estimasi PKB per tahun</span><span class="ic-sq sm"><i class="bi bi-cash-coin"></i></span></div><div class="stat-value">${money(tot)}</div><div class="hint">Akumulasi semua unit</div></div>
+      <div class="card"><div class="stat-top"><span class="stat-label stat-ic"><i class="bi bi-car-front" style="color:var(--text)" aria-hidden="true"></i>Total unit aktif</span></div><div class="stat-value">${act.length} kendaraan</div><div class="hint">${act.filter(v => v.Jenis === 'Motor').length} motor • ${act.filter(v => v.Jenis === 'Mobil').length} mobil</div></div>
+      <div class="card"><div class="stat-top"><span class="stat-label stat-ic"><i class="bi bi-hourglass" style="color:var(--warning)" aria-hidden="true"></i>Jatuh tempo terdekat</span></div><div class="stat-value">${dues[0] ? `${Math.max(dues[0].d, 0)} hari lagi` : '—'}</div><div class="hint">${dues[0] ? `${fmtDate(dues[0].date)} (${esc(dues[0].v.Nama)})` : 'Belum ada kendaraan'}</div></div>
+      <div class="card"><div class="stat-top"><span class="stat-label stat-ic"><i class="bi bi-cash-coin" style="color:var(--primary)" aria-hidden="true"></i>Estimasi PKB per tahun</span></div><div class="stat-value">${money(tot)}</div><div class="hint">Akumulasi semua unit</div></div>
     </div>
     ${act.length ? `<div class="grid g-2">${act.map(v => `<div class="card">
       <div class="card-head" style="margin-bottom:14px"><div class="card-title-ic"><span class="ic-sq"><i class="bi ${v.Jenis === 'Mobil' ? 'bi-car-front' : 'bi-scooter'}"></i></span><div><h3>${esc(v.Nama)}</h3><p>${esc(v.Jenis)}</p></div></div><span class="plate">${esc(v.Nopol)}</span></div>
