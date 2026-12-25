@@ -1997,10 +1997,18 @@ function tabRumah(R) {
       : `<div class="card">${emptyState('bi-house-door', 'Belum ada tagihan rumah', 'Tambahkan PBB, PDAM, Listrik PLN, dan Gas untuk mulai mendapat pengingat.', `<button class="btn btn-primary" onclick="openCrud('Tagihan_Rutin')"><i class="bi bi-plus-lg"></i> Tambah Tagihan</button>`)}</div>`}
     ${R.length ? `<div class="card flush" style="margin-top:4px">
       <div class="card-head"><div class="card-title-ic"><span class="ic-sq sm ic-ink"><i class="bi bi-clock-history"></i></span><div><h3>Riwayat Pembayaran Tagihan Rumah</h3><p>12 pembayaran terakhir</p></div></div></div>
-      ${hist.length ? `<div class="table-wrap" style="margin-top:12px"><table class="tbl responsive"><thead><tr><th>Tagihan</th><th>Periode</th><th>Tanggal bayar</th><th class="r">Nominal aktual</th><th>Dibayar pakai</th><th>Bukti</th></tr></thead>
-        <tbody>${hist.map(h => { const t = findBy('Tagihan_Rutin', h.TagihanID) || { Nama: '(dihapus)' };
-          return `<tr><td><b>${esc(t.Nama)}</b></td><td class="hide-m">${fmtYm(h.Periode)}</td><td>${fmtDate(h.TglBayar)}</td><td class="r"><b>${rp(h.Nominal)}</b></td><td class="hide-m">${esc(sourceName(h.DibayarPakai))}</td>
-            <td class="hide-m">${h.Bukti ? `<a href="javascript:void(0)" onclick="openPreview('${jsq(h.Bukti)}')"><i class="bi bi-receipt"></i> Lihat struk</a>` : String(h.ID).startsWith('RTG-AUTO-') ? `<a href="javascript:void(0)" onclick="openRutinAdjust('${h.ID}')"><i class="bi bi-sliders"></i> Auto-debit • sesuaikan</a>` : '<span class="muted">—</span>'}</td></tr>`; }).join('')}</tbody></table></div>`
+      ${hist.length ? `<div class="tx-days" style="padding:12px 24px 20px">${(() => {
+        const by = {}; hist.forEach(h => { (by[h.TglBayar] = by[h.TglBayar] || []).push(h); });
+        return Object.keys(by).sort((a, b) => b.localeCompare(a)).map(d => {
+          const rows = by[d], sum = rows.reduce((a2, h) => a2 + num(h.Nominal), 0);
+          return `<div class="tx-day"><div class="tx-day-head"><b>${HARI[toDate(d).getDay()].slice(0, 3)}, ${fmtDate(d)}</b><span>${rows.length} trx • <b>${rp(sum)}</b></span></div>
+            <div class="tx-rows">${rows.map(h => { const t = findBy('Tagihan_Rutin', h.TagihanID) || { Nama: '(dihapus)' };
+              const act = h.Bukti ? `<button class="btn-icon tx-edit" onclick="openPreview('${jsq(h.Bukti)}')" aria-label="Lihat struk" title="Lihat struk"><i class="bi bi-receipt"></i></button>`
+                : String(h.ID).startsWith('RTG-AUTO-') ? `<button class="btn-icon tx-edit" onclick="openRutinAdjust('${h.ID}')" aria-label="Sesuaikan nominal auto-debit" title="Auto-debit • sesuaikan"><i class="bi bi-sliders"></i></button>` : '<span class="tx-gap"></span>';
+              return `<div class="tx-row" title="Periode ${fmtYm(h.Periode)} • ${esc(sourceName(h.DibayarPakai))}"><i class="bi ${icons[t.Jenis] || 'bi-house-door'} tx-ico" style="color:var(--primary)" aria-hidden="true"></i>
+                <div class="r-main"><div class="tx-t">${esc(t.Nama)}</div></div><div class="tx-amt">${rp(h.Nominal)}</div>${act}</div>`; }).join('')}</div></div>`;
+        }).join('');
+      })()}</div>`
         : '<p class="muted" style="padding:0 24px 20px;margin:0">Riwayat muncul setelah Anda menandai tagihan lunas.</p>'}
     </div>` : ''}`;
 }
