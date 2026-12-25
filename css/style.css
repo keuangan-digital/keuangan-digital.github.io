@@ -790,3 +790,21 @@ body.sb-collapsed .nav-dd .dd-caret { display: none; }
   .usage-net .bar-net-ic img { height: 24px; }
   .usage-col .kv { font-size: 13px; }
 }
+
+/* Transaksi kartu per tanggal (ringkas) */
+.tx-days { display: flex; flex-direction: column; gap: 14px; }
+.tx-day-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: nowrap; white-space: nowrap; padding: 0 2px 6px; border-bottom: 1px solid var(--border); margin-bottom: 4px; }
+.tx-day-head > b { font-size: 13.5px; display: flex; gap: 6px; align-items: center; min-width: 0; }
+.tx-day-head .pill { font-size: 10.5px; padding: 2px 8px; }
+.tx-day-head > span { font-size: 12px; color: var(--text-2); }
+.tx-day-head > span b { color: var(--text); }
+.tx-rows { display: flex; flex-direction: column; }
+.tx-row { display: flex; align-items: center; gap: 10px; padding: 7px 2px; border-bottom: 1px dashed var(--border); }
+.tx-row:last-child { border-bottom: 0; }
+.tx-ic { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; font-size: 14px; flex-shrink: 0; }
+.tx-ic.ic-ink { background: var(--surface-3); color: var(--text); }
+.tx-t { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tx-s { font-size: 11.5px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tx-amt { font-weight: 700; font-size: 14px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tx-edit { width: 30px; height: 30px; font-size: 13px; flex-shrink: 0; }
+.tx-gap { width: 30px; flex-shrink: 0; }

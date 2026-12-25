@@ -1831,15 +1831,28 @@ function renderKartuDetail() {
   const nextCetak = i.open.end;
   let body = '';
   if (tab === 'tagihan') {
-    const txList = (list, empty) => list.length ? `<div class="r-list">${list.map(t => { const c = catInfo(t.Kategori);
-      return `<div class="r-item"><span class="ic-sq sm" style="background:${esc(c.Warna)}1f;color:${esc(c.Warna)}"><i class="bi ${esc(c.Ikon)}"></i></span>
-        <div class="r-main"><div class="r-title"><span class="t">${esc(t.Keterangan)}</span></div><div class="r-sub">${fmtDate(t.Tanggal)} • ${esc(c.Nama)}</div></div>
-        <div class="r-amt">${rp(t.Nominal)}</div><button class="btn-icon" onclick="openTrxForm('${t.ID}')" aria-label="Ubah"><i class="bi bi-pencil"></i></button></div>`; }).join('')}</div>`
-      : `<p class="muted" style="margin:0">${empty}</p>`;
+    /** Daftar transaksi dikelompokkan per tanggal (terbaru di atas); pend = cicilan yang akan ditagih di tgl cetak */
+    const txList = (list, empty, pend) => {
+      const items = list.map(t => ({ d: t.Tanggal, t })).concat((pend || []).map(x => ({ d: i.open.end, cc: x })));
+      if (!items.length) return `<p class="muted" style="margin:0">${empty}</p>`;
+      const by = {};
+      items.forEach(x => { (by[x.d] = by[x.d] || []).push(x); });
+      return `<div class="tx-days">${Object.keys(by).sort((a, b) => b.localeCompare(a)).map(d => {
+        const rows = by[d].sort((a, b) => (a.cc ? 1 : 0) - (b.cc ? 1 : 0) || String((b.t && (b.t.Dibuat || b.t.ID)) || '').localeCompare(String((a.t && (a.t.Dibuat || a.t.ID)) || '')));
+        const sum = rows.reduce((s2, x) => s2 + num(x.t ? x.t.Nominal : x.cc.nominal), 0), fut = daysUntil(d) > 0;
+        return `<div class="tx-day"><div class="tx-day-head"><b>${HARI[toDate(d).getDay()].slice(0, 3)}, ${fmtDate(d)}${fut ? ' <span class="pill pill-gray">terjadwal</span>' : ''}</b><span>${rows.length} trx • <b>${rp(sum)}</b></span></div>
+          <div class="tx-rows">${rows.map(x => {
+            if (x.cc) return `<div class="tx-row"><span class="tx-ic ic-ink"><i class="bi bi-bag"></i></span><div class="r-main"><div class="tx-t">Cicilan ${esc(x.cc.c.Barang)} (${x.cc.ke}/${num(x.cc.c.Tenor)})</div><div class="tx-s">Ditagih otomatis di tanggal cetak</div></div><div class="tx-amt">${rp(x.cc.nominal)}</div><span class="tx-gap"></span></div>`;
+            const t = x.t, c = catInfo(t.Kategori);
+            return `<div class="tx-row"><span class="tx-ic" style="background:${esc(c.Warna)}1f;color:${esc(c.Warna)}"><i class="bi ${esc(c.Ikon)}"></i></span>
+              <div class="r-main"><div class="tx-t">${esc(t.Keterangan)}</div><div class="tx-s">${esc(c.Nama)}</div></div>
+              <div class="tx-amt">${rp(t.Nominal)}</div><button class="btn-icon tx-edit" onclick="openTrxForm('${t.ID}')" aria-label="Ubah"><i class="bi bi-pencil"></i></button></div>`;
+          }).join('')}</div></div>`;
+      }).join('')}</div>`;
+    };
     body = `<div class="card" style="margin-bottom:20px">
         <div class="card-head"><div class="card-title-ic"><span class="ic-sq sm"><i class="bi bi-hourglass-split"></i></span><div><h3>Siklus berjalan — perkiraan tagihan</h3><p>${fmtDate(i.open.start, true)} – ${fmtDate(i.open.end, true)} • tercetak ${fmtDate(i.open.end)}, jatuh tempo ${fmtDate(billDueDate(k, i.open.P))}</p></div></div><div style="text-align:right"><b class="num" style="font-size:20px;color:var(--primary-ink)">${rp(i.open.estimasi)}</b><div class="hint">transaksi ${rp(i.open.total)} + cicilan ${rp(i.open.cicilanTotal)}</div></div></div>
-        ${i.open.cicilan.length ? `<div class="r-list" style="margin-bottom:10px">${i.open.cicilan.map(x => `<div class="r-item"><span class="ic-sq sm ic-ink"><i class="bi bi-bag"></i></span><div class="r-main"><div class="r-title"><span class="t">Cicilan ${esc(x.c.Barang)} (${x.ke}/${num(x.c.Tenor)})</span></div><div class="r-sub">Ditagih otomatis ${fmtDate(i.open.end)}</div></div><div class="r-amt">${rp(x.nominal)}</div></div>`).join('')}</div>` : ''}
-        ${txList(i.open.tx, 'Belum ada transaksi kartu di siklus ini.')}
+        ${txList(i.open.tx, 'Belum ada transaksi kartu di siklus ini.', i.open.cicilan)}
       </div>` + (b ? `<div class="card">
       <div class="callout ${b.Status === 'Lunas' ? 'gray' : ''}" style="margin-bottom:16px;align-items:center"><i class="bi bi-calendar-check"></i><div style="flex:1"><b>Tagihan tercetak: ${fmtYm(b.Periode, true)}</b> <span class="pill ${b.Sumber === 'Otomatis' ? 'pill-orange' : 'pill-gray'}">${b.Sumber === 'Otomatis' ? 'Otomatis' : 'Manual'}</span><br><small class="muted">Siklus ${fmtDate(cycleRange(k, b.Periode).start)} – ${fmtDate(cycleRange(k, b.Periode).end)} • jatuh tempo ${fmtDate(b.JatuhTempo, true)}</small></div>${billStatusPill(b)}</div>
       <div class="grid g-4 pair-sm" style="margin-bottom:16px">
