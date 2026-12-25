@@ -1474,7 +1474,7 @@ function renderDashboard() {
         <div class="stat-foot"><span>${expRatio}% dari pemasukan</span><div class="bar dark" style="width:80px"><span style="width:${Math.min(100, expRatio)}%"></span></div></div>
       </div>
       <div class="card span-m">
-        <div class="stat-top"><span class="stat-label">Selisih (net cash flow)</span><span class="ic-sq sm"><i class="bi bi-piggy-bank"></i></span></div>
+        <div class="stat-top"><span class="stat-label stat-ic"><i class="bi bi-piggy-bank" style="color:var(--primary)" aria-hidden="true"></i>Selisih (net cash flow)</span></div>
         <div class="stat-value accent">${t.net >= 0 ? '+' : ''}${money(t.net)}</div>
         <div class="stat-foot"><span class="pill ${t.net >= 0 ? 'pill-ok' : 'pill-bad'} pill-dot">${t.net >= 0 ? 'Surplus' : 'Defisit'}</span><span>Rasio tabungan ${savingRate}%</span></div>
       </div>
