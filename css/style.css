@@ -812,3 +812,6 @@ body.sb-collapsed .nav-dd .dd-caret { display: none; }
 /* Hanya tanggal yang tebal di daftar transaksi kartu */
 .tx-t, .tx-amt { font-weight: 400; }
 .tx-day-head > span b { font-weight: 400; }
+/* Rekap anggaran: ikon tanpa kotak, huruf biasa, baris rapat */
+.tbl-rekap td { padding-top: 9px; padding-bottom: 9px; font-weight: 400; }
+.tbl-rekap .cell-main { gap: 10px; }

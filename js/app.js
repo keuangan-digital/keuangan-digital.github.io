@@ -2084,12 +2084,12 @@ function renderLaporan() {
     </div>
     <div class="card flush">
       <div class="card-head"><div><h3>Rekap Anggaran &amp; Realisasi</h3><p>Bulan ${fmtYm(m, true)} dibanding bulan sebelumnya • atur anggaran di Pengaturan → Kategori</p></div></div>
-      ${budgetRows.length ? `<div class="table-wrap" style="margin-top:12px"><table class="tbl responsive">
+      ${budgetRows.length ? `<div class="table-wrap" style="margin-top:12px"><table class="tbl responsive tbl-rekap">
         <thead><tr><th>Kategori</th><th class="r">Transaksi</th><th class="r">Anggaran</th><th class="r">Realisasi</th><th>Terpakai</th><th class="r">Tren vs bln lalu</th></tr></thead>
         <tbody>${budgetRows.map(r => `<tr>
-          <td><div class="cell-main"><span class="ic-sq sm" style="background:${esc(r.c.Warna)}1f;color:${esc(r.c.Warna)}"><i class="bi ${esc(r.c.Ikon)}"></i></span><b>${esc(r.c.Nama)}</b></div></td>
-          <td class="r hide-m">${r.cnt} trx</td><td class="r hide-m">${r.ang ? rp(r.ang) : '<span class="muted">—</span>'}</td><td class="r"><b>${rp(r.real)}</b></td>
-          <td class="m-full" style="min-width:150px">${r.pct != null ? `<div class="kv" style="padding:0 0 4px;font-size:12px"><span></span><b>${r.pct}%</b></div><div class="bar ${r.pct > 100 ? 'bad' : ''}"><span style="width:${Math.min(100, r.pct)}%"></span></div>` : '<span class="hint">Tanpa anggaran</span>'}</td>
+          <td><div class="cell-main"><i class="bi ${esc(r.c.Ikon)} tx-ico" style="color:${esc(r.c.Warna)}" aria-hidden="true"></i><span>${esc(r.c.Nama)}</span></div></td>
+          <td class="r hide-m">${r.cnt} trx</td><td class="r hide-m">${r.ang ? rp(r.ang) : '<span class="muted">—</span>'}</td><td class="r">${rp(r.real)}</td>
+          <td class="m-full" style="min-width:150px">${r.pct != null ? `<div class="kv" style="padding:0 0 4px;font-size:12px"><span></span><span>${r.pct}%</span></div><div class="bar ${r.pct > 100 ? 'bad' : ''}"><span style="width:${Math.min(100, r.pct)}%"></span></div>` : '<span class="hint">Tanpa anggaran</span>'}</td>
           <td class="r hide-m">${r.trend == null ? '<span class="pill pill-gray">Baru</span>' : r.trend > 0 ? `<span class="pill pill-bad"><i class="bi bi-caret-up-fill"></i> ${r.trend}%</span>` : r.trend < 0 ? `<span class="pill pill-ok"><i class="bi bi-caret-down-fill"></i> ${-r.trend}%</span>` : '<span class="pill pill-gray">Stabil</span>'}</td>
         </tr>`).join('')}</tbody></table></div>`
         : `<div style="padding:0 24px 24px">${emptyState('bi-clipboard-data', 'Belum ada data', 'Laporan terisi otomatis dari transaksi Anda.')}</div>`}
