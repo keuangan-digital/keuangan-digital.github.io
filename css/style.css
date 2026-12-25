@@ -913,3 +913,22 @@ body.sb-collapsed .nav-dd .dd-caret { display: none; }
 .cc-ring.ok { background: var(--success, #16A34A); }
 .cc-ring.ok > span { color: var(--success, #16A34A); font-size: 15px; }
 .cc-row .tx-amt { white-space: nowrap; }
+
+/* Dashboard: Komitmen bulanan (cicilan + langganan) */
+.kom-card { padding: 18px 20px; }
+.kom-lbl { font-size: 13px; color: var(--text-2); }
+.kom-big { font-size: 26px; font-weight: 700; margin: 2px 0 10px; letter-spacing: -.01em; }
+.kom-bar { display: flex; gap: 2px; height: 10px; border-radius: 6px; overflow: hidden; background: var(--surface-2, #EEE); }
+.kom-bar i { display: block; }
+.kom-bar .c, .kom-leg .c, .kom-dot.c { background: var(--primary); }
+.kom-bar .l, .kom-leg .l, .kom-dot.l { background: #3B82F6; }
+.kom-leg { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--text-2); margin-top: 8px; }
+.kom-leg i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+.kom-rows { margin-top: 10px; }
+.kom-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px dashed var(--border); cursor: pointer; }
+.kom-row .r-main { flex: 1; min-width: 0; font-size: 14px; }
+.kom-row small { display: block; font-size: 12px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kom-row b { font-weight: 400; font-size: 14px; white-space: nowrap; }
+.kom-row > i { color: var(--text-2); font-size: 13px; }
+.kom-row:hover .r-main > div { color: var(--primary-ink, #B85400); }
+.kom-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }

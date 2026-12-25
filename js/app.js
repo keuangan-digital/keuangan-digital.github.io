@@ -1540,20 +1540,21 @@ function renderDashboard() {
       </div>
     </div>
 
-    <div class="grid g-2 stack-sm">
-      <div class="card">
-        <div class="card-head"><div class="card-title-ic"><span class="ic-sq sm ic-ink"><i class="bi bi-hourglass-split"></i></span><div><h3>Sisa Cicilan Berjalan</h3><p>${cicilan.length} komitmen aktif</p></div></div></div>
-        <div class="kv"><span>Total sisa pokok</span><b class="big">${rp(sisaPokok)}</b></div>
-        <div style="margin:10px 0 14px">${cicilan.slice(0, 3).map(x => `<div class="kv"><span><i class="bi bi-bag"></i> ${esc(x.c.Barang)}</span><b>${x.paid}/${x.tenor} bln • ${rpShort(x.sisaPokok)}</b></div>`).join('') || '<p class="muted" style="margin:0">Tidak ada cicilan berjalan.</p>'}</div>
-        <button class="btn btn-secondary w-100" onclick="navigateTo('kartu')">Lihat daftar cicilan <i class="bi bi-arrow-right"></i></button>
-      </div>
-      <div class="card">
-        <div class="card-head"><div class="card-title-ic"><span class="ic-sq sm"><i class="bi bi-arrow-repeat"></i></span><div><h3>Langganan Digital Aktif</h3><p>${langg.length} layanan</p></div></div></div>
-        <div class="kv"><span>Beban rutin per bulan</span><b class="big">${rp(langBulan)}</b></div>
-        <div class="chips" style="margin:12px 0 16px">${langg.slice(0, 6).map(l => `<span class="pill pill-gray">${esc(l.Nama)} (${rpShort(l.Nominal)})</span>`).join('') || '<span class="muted">Belum ada langganan.</span>'}</div>
-        <button class="btn btn-secondary w-100" onclick="S.tagihanTab='langganan'; navigateTo('tagihan')">Kelola langganan <i class="bi bi-arrow-right"></i></button>
-      </div>
-    </div>
+    ${(() => {
+      const cBln = cicilan.reduce((s2, x) => s2 + num(x.c.PerBulan), 0), lBln = Math.round(langBulan), tot = cBln + lBln;
+      const top = langg.slice().sort((x, y) => (y.Siklus === 'Tahunan' ? num(y.Nominal) / 12 : num(y.Nominal)) - (x.Siklus === 'Tahunan' ? num(x.Nominal) / 12 : num(x.Nominal)))[0];
+      const pc = tot ? Math.round(cBln / tot * 1000) / 10 : 0;
+      return `<div class="card kom-card">
+        <div class="kom-lbl">Komitmen rutin per bulan</div>
+        <div class="kom-big num">${rp(tot)}</div>
+        ${tot ? `<div class="kom-bar" role="img" aria-label="Cicilan ${pc}%, langganan ${Math.round((100 - pc) * 10) / 10}%">${cBln ? `<i class="c" style="flex:${cBln}"></i>` : ''}${lBln ? `<i class="l" style="flex:${lBln}"></i>` : ''}</div>
+        <div class="kom-leg"><span><i class="c"></i>Cicilan ${rpShort(cBln)}</span><span><i class="l"></i>Langganan ${rpShort(lBln)}</span></div>` : ''}
+        <div class="kom-rows">
+          <div class="kom-row" role="button" tabindex="0" onclick="navigateTo('kartu')"><span class="kom-dot c"></span><div class="r-main"><div>Cicilan</div><small>${cicilan.length ? `${cicilan.length} aktif • sisa pokok ${rpShort(sisaPokok)}` : 'Tidak ada cicilan berjalan'}</small></div><b class="num">${rp(cBln)}</b><i class="bi bi-chevron-right"></i></div>
+          <div class="kom-row" role="button" tabindex="0" onclick="S.tagihanTab='langganan'; navigateTo('tagihan')"><span class="kom-dot l"></span><div class="r-main"><div>Langganan</div><small>${langg.length ? `${langg.length} layanan${top ? ' • terbesar ' + esc(top.Nama) : ''}` : 'Belum ada langganan'}</small></div><b class="num">${rp(lBln)}</b><i class="bi bi-chevron-right"></i></div>
+        </div>
+      </div>`;
+    })()}
     ${insight ? `<div class="insight"><i class="bi bi-lightbulb"></i><div>${insight}</div></div>` : ''}`;
 
   drawBar('dashBar', 'dashBar', months, { area: true });
