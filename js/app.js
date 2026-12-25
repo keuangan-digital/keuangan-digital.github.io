@@ -1551,7 +1551,7 @@ function renderDashboard() {
           const i = kartuInfo(k), b = i.bill;
           return `<div class="subbox">
             <div class="kv" style="padding:0"><b style="font-size:15px;text-align:left">${esc(k.Nama)}<br><small class="muted" style="font-weight:500">•••• ${esc(k.Digit4)}</small></b>
-              ${b ? (b.Status === 'Lunas' ? '<span class="pill pill-ok">Lunas</span>' : `<span class="pill pill-warn">${b.Status === 'Sebagian' ? 'Sebagian' : 'Belum Lunas'}</span>`) : '<span class="pill pill-gray">Belum ada tagihan</span>'}</div>
+              ${b ? (b.Status === 'Lunas' ? '<span class="pill pill-lunas">Lunas</span>' : `<span class="pill pill-warn">${b.Status === 'Sebagian' ? 'Sebagian' : 'Belum Lunas'}</span>`) : '<span class="pill pill-gray">Belum ada tagihan</span>'}</div>
             <div class="kv"><span>Pemakaian ${i.pct}%</span><b>${rpShort(i.pakai)} / ${rpShort(i.limit)}</b></div>
             <div class="bar ${i.pct > 80 ? 'bad' : ''}"><span style="width:${i.pct}%"></span></div>
             <hr class="divider">

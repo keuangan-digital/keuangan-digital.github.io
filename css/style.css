@@ -974,3 +974,6 @@ body.sb-collapsed .nav-dd .dd-caret { display: none; }
   .donut-side .legend-row .vl, .donut-side .legend-row .pc { grid-column: auto; grid-row: auto; }
   .donut-side .legend-row .vl { font-size: 13px; color: var(--text); }
 }
+
+/* Pil Lunas di Ringkasan Kartu Kredit: hijau, tulisan hitam */
+.pill.pill-lunas { background: #4ADE80; color: #111; }
