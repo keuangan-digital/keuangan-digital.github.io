@@ -1842,10 +1842,10 @@ function renderKartuDetail() {
         const sum = rows.reduce((s2, x) => s2 + num(x.t ? x.t.Nominal : x.cc.nominal), 0), fut = daysUntil(d) > 0;
         return `<div class="tx-day"><div class="tx-day-head"><b>${HARI[toDate(d).getDay()].slice(0, 3)}, ${fmtDate(d)}${fut ? ' <span class="pill pill-gray">terjadwal</span>' : ''}</b><span>${rows.length} trx • <b>${rp(sum)}</b></span></div>
           <div class="tx-rows">${rows.map(x => {
-            if (x.cc) return `<div class="tx-row"><span class="tx-ic ic-ink"><i class="bi bi-bag"></i></span><div class="r-main"><div class="tx-t">Cicilan ${esc(x.cc.c.Barang)} (${x.cc.ke}/${num(x.cc.c.Tenor)})</div><div class="tx-s">Ditagih otomatis di tanggal cetak</div></div><div class="tx-amt">${rp(x.cc.nominal)}</div><span class="tx-gap"></span></div>`;
-            const t = x.t, c = catInfo(t.Kategori);
-            return `<div class="tx-row"><span class="tx-ic" style="background:${esc(c.Warna)}1f;color:${esc(c.Warna)}"><i class="bi ${esc(c.Ikon)}"></i></span>
-              <div class="r-main"><div class="tx-t">${esc(t.Keterangan)}</div><div class="tx-s">${esc(c.Nama)}</div></div>
+            if (x.cc) return `<div class="tx-row"><div class="r-main"><div class="tx-t">Cicilan ${esc(x.cc.c.Barang)} (${x.cc.ke}/${num(x.cc.c.Tenor)})</div></div><div class="tx-amt">${rp(x.cc.nominal)}</div><span class="tx-gap"></span></div>`;
+            const t = x.t;
+            return `<div class="tx-row" title="${esc(catInfo(t.Kategori).Nama)}">
+              <div class="r-main"><div class="tx-t">${esc(t.Keterangan)}</div></div>
               <div class="tx-amt">${rp(t.Nominal)}</div><button class="btn-icon tx-edit" onclick="openTrxForm('${t.ID}')" aria-label="Ubah"><i class="bi bi-pencil"></i></button></div>`;
           }).join('')}</div></div>`;
       }).join('')}</div>`;
