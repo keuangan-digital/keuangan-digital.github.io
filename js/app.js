@@ -1462,10 +1462,6 @@ function renderDashboard() {
         <h1>Dashboard Keuangan</h1>
         <p>Ringkasan posisi keuangan, tagihan, dan pengingat aktif — ${fmtYm(m, true)}.</p>
       </div>
-      <div class="head-actions">
-        <button class="btn btn-secondary" onclick="openDrawer()"><i class="bi bi-bell"></i> Pengingat (${rem.length})</button>
-        <button class="btn btn-dark" onclick="navigateTo('laporan')"><i class="bi bi-bar-chart-line"></i> Laporan</button>
-      </div>
     </div>
 
     <div class="grid g-4 pair-sm">
