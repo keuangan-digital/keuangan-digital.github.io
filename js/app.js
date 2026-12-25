@@ -1967,7 +1967,6 @@ function tabLangganan(L) {
     </div>
     <div class="card flush">
       <div class="card-head"><div><h3>Daftar Langganan</h3><p>${L.length} layanan terdaftar</p></div></div>
-      ${auto ? `<div class="callout" style="margin:12px 24px 0"><i class="bi bi-credit-card"></i><div>Langganan yang dibayar pakai <b>kartu kredit</b> didebit otomatis pada tanggal perpanjangan: pengeluarannya tercatat ke kartu dan tanggalnya maju sendiri. Pembayarannya ikut <b>tagihan kartu</b>, jadi tidak perlu ditandai lunas satu per satu.</div></div>` : ''}
       ${L.length ? `<div class="lg-groups">${(() => {
         const groups = {}, order = [];
         sorted.forEach(l => { const key = isActive(l) ? (l.DibayarPakai || '-') : '__off'; if (!groups[key]) { groups[key] = []; order.push(key); } groups[key].push(l); });
