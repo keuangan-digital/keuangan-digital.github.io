@@ -815,3 +815,20 @@ body.sb-collapsed .nav-dd .dd-caret { display: none; }
 /* Rekap anggaran: ikon tanpa kotak, huruf biasa, baris rapat */
 .tbl-rekap td { padding-top: 9px; padding-bottom: 9px; font-weight: 400; }
 .tbl-rekap .cell-main { gap: 10px; }
+/* Daftar transaksi: per tanggal, ikon tanpa kotak, huruf biasa, rapat */
+.tbl-trx td { font-weight: 400; }
+.tbl-trx .tx-ket { font-weight: 400; }
+.tbl-trx .amt-in, .tbl-trx .amt-out { font-weight: 400; }
+.tbl-trx .cell-main { gap: 10px; align-items: center; }
+.tbl-trx.by-date td { padding-top: 8px; padding-bottom: 8px; }
+.tbl-trx.by-date th:first-child, .tbl-trx.by-date td.nowrap.hide-m { display: none; }
+.tbl-trx tr.tbl-day td { background: var(--surface-2); padding-top: 9px; padding-bottom: 9px; }
+.tbl-trx tr.tbl-day .tx-day-head > b { font-weight: 700; }
+@media (max-width: 767px) {
+  .tbl-trx.by-date tr.tx-trow { display: flex !important; align-items: center; gap: 10px; padding: 9px 16px !important; border-bottom: 1px dashed var(--border); }
+  .tbl-trx.by-date tr.tx-trow td { width: auto !important; }
+  .tbl-trx.by-date tr.tx-trow td:nth-child(2) { flex: 1; min-width: 0; }
+  .tbl-trx.by-date tr.tx-trow .tx-ket { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tbl-trx.by-date tr.tbl-day { display: block; padding: 10px 16px 6px !important; background: var(--surface-2); border-bottom: 1px solid var(--border); }
+  .tbl-trx.by-date tr.tbl-day td { padding: 0 !important; background: none; }
+}

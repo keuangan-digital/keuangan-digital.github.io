@@ -1636,6 +1636,7 @@ function renderTrxResults() {
   const per = 20, pages = Math.max(1, Math.ceil(list.length / per));
   S.trx.page = Math.min(S.trx.page, pages);
   const rows = list.slice((S.trx.page - 1) * per, S.trx.page * per);
+  const byDate = S.trx.sort === 'Tanggal';   // dikelompokkan per tanggal (terbaru di atas bila urut menurun)
   const sortIc = k => S.trx.sort === k ? `<i class="bi bi-caret-${S.trx.dir > 0 ? 'up' : 'down'}-fill"></i>` : '<i class="bi bi-chevron-expand" style="opacity:.4"></i>';
   const jenisPill = j => j === 'Pemasukan' ? '<span class="pill pill-ok">Pemasukan</span>' : j === 'Pembayaran Kartu' ? '<span class="pill pill-orange">Bayar Kartu</span>' : '<span class="pill pill-gray">Pengeluaran</span>';
 
@@ -1646,19 +1647,24 @@ function renderTrxResults() {
       <div class="card"><div class="stat-top"><span class="stat-label">Selisih bersih</span><span class="ic-sq sm"><i class="bi bi-piggy-bank"></i></span></div><div class="stat-value accent">${inc - exp >= 0 ? '+' : ''}${money(inc - exp)}</div><div class="hint"><span class="pill ${inc - exp >= 0 ? 'pill-ok' : 'pill-bad'}">${inc - exp >= 0 ? 'Surplus' : 'Defisit'}</span></div></div>
     </div>
     <div class="card flush">
-      ${list.length ? `<div class="table-wrap"><table class="tbl responsive">
+      ${list.length ? `<div class="table-wrap"><table class="tbl responsive tbl-trx ${byDate ? 'by-date' : ''}">
         <thead><tr>
           <th class="sortable" onclick="sortTrx('Tanggal')">Tanggal ${sortIc('Tanggal')}</th>
           <th class="sortable" onclick="sortTrx('Keterangan')">Keterangan ${sortIc('Keterangan')}</th>
           <th>Kategori</th><th>Sumber dana</th><th>Jenis</th>
           <th class="sortable r" onclick="sortTrx('Nominal')">Nominal ${sortIc('Nominal')}</th><th class="r">Aksi</th>
         </tr></thead>
-        <tbody>${rows.map(t => {
+        <tbody>${rows.map((t, ix) => {
           const c = catInfo(t.Kategori), inn = t.Jenis === 'Pemasukan';
-          return `<tr>
+          const head = byDate && (ix === 0 || rows[ix - 1].Tanggal !== t.Tanggal) ? (() => {
+            const day = rows.filter(x => x.Tanggal === t.Tanggal);
+            const dIn = day.filter(x => x.Jenis === 'Pemasukan').reduce((a2, x) => a2 + num(x.Nominal), 0), dOut = day.filter(x => x.Jenis !== 'Pemasukan').reduce((a2, x) => a2 + num(x.Nominal), 0);
+            return `<tr class="tbl-day"><td colspan="7"><div class="tx-day-head" style="margin:0;border:0;padding:0"><b>${HARI[toDate(t.Tanggal).getDay()].slice(0, 3)}, ${fmtDate(t.Tanggal)}</b><span>${day.length} trx${dIn ? ` • <span class="amt-in">+${rp(dIn)}</span>` : ''}${dOut ? ` • <span class="amt-out">−${rp(dOut)}</span>` : ''}</span></div></td></tr>`;
+          })() : '';
+          return head + `<tr class="${byDate ? 'tx-trow' : ''}" data-id="${t.ID}">
             <td class="nowrap hide-m">${fmtDate(t.Tanggal)}</td>
-            <td><div class="cell-main"><span class="ic-sq sm" style="background:${esc(c.Warna)}1f;color:${esc(c.Warna)}"><i class="bi ${esc(c.Ikon)}"></i></span>
-              <div style="min-width:0"><b>${esc(t.Keterangan)}</b><small>${esc(c.Nama)} • ${fmtDate(t.Tanggal)}${t.Bukti ? ` • <a href="javascript:void(0)" onclick="openPreview('${jsq(t.Bukti)}')"><i class="bi bi-paperclip"></i> bukti</a>` : ''}</small></div></div></td>
+            <td><div class="cell-main"><i class="bi ${esc(c.Ikon)} tx-ico" style="color:${esc(c.Warna)}" aria-hidden="true"></i>
+              <div style="min-width:0"><span class="tx-ket">${esc(t.Keterangan)}</span>${t.Bukti ? ` <a href="javascript:void(0)" onclick="event.stopPropagation(); openPreview('${jsq(t.Bukti)}')" aria-label="Lihat bukti"><i class="bi bi-paperclip"></i></a>` : ''}${byDate ? '' : `<small>${esc(c.Nama)} • ${fmtDate(t.Tanggal)}</small>`}</div></div></td>
             <td class="hide-m"><span class="pill pill-orange pill-dot" style="background:${esc(c.Warna)}1a;color:var(--text)">${esc(c.Nama)}</span></td>
             <td class="hide-m"><span class="pill pill-gray"><i class="bi ${kartu(t.SumberDana) ? 'bi-credit-card' : 'bi-bank'}"></i> ${esc(sourceName(t.SumberDana))}</span></td>
             <td class="hide-m">${jenisPill(t.Jenis)}</td>
@@ -1671,7 +1677,7 @@ function renderTrxResults() {
         : emptyState('bi-receipt', 'Tidak ada transaksi', S.data.Transaksi.length ? 'Coba ubah filter pencarian.' : 'Mulai catat pemasukan dan pengeluaran pertama Anda.', `<button class="btn btn-primary" onclick="openTrxForm()"><i class="bi bi-plus-lg"></i> Catat Transaksi</button>`)}
     </div>`;
   // Di ponsel, ketuk baris untuk mengubah
-  if (window.innerWidth < 768) $$('#trxResults tbody tr').forEach((tr, i) => { tr.style.cursor = 'pointer'; tr.onclick = () => openTrxForm(rows[i].ID); });
+  if (window.innerWidth < 768) $$('#trxResults tbody tr[data-id]').forEach(tr => { tr.style.cursor = 'pointer'; tr.onclick = () => openTrxForm(tr.dataset.id); });
 }
 function gotoTrxPage(p) { S.trx.page = p; renderTrxResults(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
 
