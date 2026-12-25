@@ -1959,7 +1959,7 @@ function tabLangganan(L) {
           const on = isActive(l), d = daysUntil(l.TglTagih);
           return `<tr class="${on ? '' : 'inactive'}">
             <td><div class="cell-main"><i class="bi bi-play-btn tx-ico" style="color:var(--primary)" aria-hidden="true"></i><div><b ${on ? '' : 'style="text-decoration:line-through"'}>${esc(l.Nama)}</b><small>${esc(l.Keterangan || '')}</small></div></div></td>
-            <td class="r"><b>${rp(l.Nominal)}</b><br><span class="pill ${l.Siklus === 'Tahunan' ? 'pill-orange' : 'pill-gray'}" style="margin-top:4px">${esc(l.Siklus)}</span></td>
+            <td class="r"><b>${rp(l.Nominal)}</b>${l.Siklus === 'Tahunan' ? '<br><span class="pill pill-orange" style="margin-top:4px">Tahunan</span>' : ''}</td>
             <td class="lg-date">${on ? `<span class="nowrap">${fmtDate(l.TglTagih)}</span> ${isCardPaid(l) ? autoPill(d) : duePill(d)}` : '<span class="muted">Dihentikan</span>'}</td>
             <td class="hide-m"><span class="pill pill-gray"><i class="bi ${kartu(l.DibayarPakai) ? 'bi-credit-card' : 'bi-bank'}"></i> ${esc(sourceName(l.DibayarPakai))}</span></td>
             <td class="hide-m"><i class="bi bi-alarm" style="color:var(--primary)"></i> H-${remindDays(l)}</td>
