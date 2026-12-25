@@ -1563,46 +1563,61 @@ function buildInsight(t, tp, cat, rem) {
 }
 
 /* ───────────── HALAMAN: TRANSAKSI ───────────── */
+function trxMonthOf() { const f = S.trx; return f.from && f.to && f.from === f.from.slice(0, 7) + '-01' && f.to === dateInYm(f.from.slice(0, 7), 31) ? f.from.slice(0, 7) : ''; }
+function setTrxMonth(P) { Object.assign(S.trx, P ? { from: P + '-01', to: dateInYm(P, 31) } : { from: '', to: '' }, { page: 1 }); renderTransaksi(); }
+function shiftTrxMonth(n) { const base = trxMonthOf() || (S.trx.from ? S.trx.from.slice(0, 7) : thisYm()); setTrxMonth(ymAdd(base, n)); }
+function setTrxJenis(j) { S.trx.jenis = j; S.trx.page = 1; renderTransaksi(); }
+function trxExtraCount() { const f = S.trx; return (f.kat ? 1 : 0) + (f.src ? 1 : 0) + (f.from && !trxMonthOf() ? 1 : 0); }
+function toggleTrxDl(e) { e.stopPropagation(); const m = $('#trxDl'); m.hidden = !m.hidden; if (!m.hidden) setTimeout(() => document.addEventListener('click', () => { m.hidden = true; }, { once: true }), 0); }
+
+/** Filter lanjutan (kategori, sumber dana, rentang tanggal khusus) di popup */
+function openTrxFilter() {
+  const f = S.trx, allCats = S.data.Kategori.concat([SYS_CAT]);
+  openModal(`${modalHead('Filter transaksi', 'Kategori, sumber dana & rentang tanggal', 'bi-sliders')}
+    <div class="modal-body" style="display:flex;flex-direction:column;gap:12px">
+      <div class="field"><label class="lbl" for="mfkat">Kategori</label><select class="input" id="mfkat"><option value="">Semua kategori</option>${allCats.map(c => `<option value="${c.ID}" ${f.kat === c.ID ? 'selected' : ''}>${esc(c.Nama)}</option>`).join('')}</select></div>
+      <div class="field"><label class="lbl" for="mfsrc">Sumber dana</label><select class="input" id="mfsrc"><option value="">Semua sumber</option>${S.data.Akun.concat(S.data.Kartu_Kredit).map(a => `<option value="${a.ID}" ${f.src === a.ID ? 'selected' : ''}>${esc(sourceName(a.ID))}</option>`).join('')}</select></div>
+      <div class="field"><label class="lbl">Rentang tanggal khusus</label><div class="grid g-2 pair-sm" style="margin:0;gap:10px"><input class="input" type="date" id="mffrom" value="${f.from}" aria-label="Dari tanggal"><input class="input" type="date" id="mfto" value="${f.to}" aria-label="Sampai tanggal"></div>
+        <p class="hint" style="margin:6px 0 0">Kosongkan keduanya untuk melihat semua waktu.</p></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-ghost" onclick="applyTrxFilter(true)">Reset</button><button class="btn btn-primary" onclick="applyTrxFilter()"><i class="bi bi-check2"></i> Terapkan</button></div>`);
+}
+function applyTrxFilter(reset) {
+  if (reset) Object.assign(S.trx, { kat: '', src: '', from: thisYm() + '-01', to: dateInYm(thisYm(), 31) });
+  else Object.assign(S.trx, { kat: $('#mfkat').value, src: $('#mfsrc').value, from: $('#mffrom').value, to: $('#mfto').value });
+  S.trx.page = 1; closeModal(); renderTransaksi();
+}
+
 function renderTransaksi() {
   const f = S.trx;
-  const allCats = S.data.Kategori.concat([SYS_CAT]);
+  if (!f.init) { f.init = true; if (!f.from && !f.to) Object.assign(f, { from: thisYm() + '-01', to: dateInYm(thisYm(), 31) }); }
+  const M = trxMonthOf(), extra = trxExtraCount();
+  const label = M ? fmtYm(M, true) : f.from || f.to ? `${f.from ? fmtDate(f.from) : '…'} – ${f.to ? fmtDate(f.to) : '…'}` : 'Semua waktu';
+  const seg = [['', 'Semua'], ['Pengeluaran', 'Keluar'], ['Pemasukan', 'Masuk'], ['Pembayaran Kartu', 'Kartu']];
   $('#page-transaksi').innerHTML = `
     <div class="page-head">
-      <div><span class="eyebrow">Buku kas &amp; ledger</span><h1>Daftar Transaksi</h1><p>Rekap pemasukan, pengeluaran, dan pembayaran kartu.</p></div>
-      <div class="head-actions">
-        <button class="btn btn-secondary" onclick="exportTrx('xlsx')"><i class="bi bi-file-earmark-spreadsheet"></i> Unduh Excel</button>
-        <button class="btn btn-secondary" onclick="exportTrx('pdf')"><i class="bi bi-file-earmark-pdf"></i> Unduh PDF</button>
+      <div><span class="eyebrow">Buku kas &amp; ledger</span><h1>Daftar Transaksi</h1></div>
+      <div class="head-actions trx-head-act">
+        <div class="dl-wrap"><button class="btn-icon trx-dl-btn" onclick="toggleTrxDl(event)" aria-label="Unduh" title="Unduh Excel / PDF"><i class="bi bi-download"></i></button>
+          <div class="dl-menu" id="trxDl" hidden><button onclick="exportTrx('xlsx')"><i class="bi bi-file-earmark-spreadsheet"></i> Unduh Excel</button><button onclick="exportTrx('pdf')"><i class="bi bi-file-earmark-pdf"></i> Unduh PDF</button></div></div>
         <button class="btn btn-primary hide-sm" onclick="openTrxForm()"><i class="bi bi-plus-lg"></i> Catat Transaksi</button>
       </div>
     </div>
-    <div class="card" style="margin-bottom:20px">
-      <div class="filters">
-        <div class="input-ic f-search"><i class="bi bi-search"></i><input class="input" id="fq" placeholder="Cari keterangan, ID transaksi…" value="${esc(f.q)}" aria-label="Cari transaksi"></div>
-        <input class="input" type="date" id="ffrom" value="${f.from}" aria-label="Dari tanggal">
-        <input class="input" type="date" id="fto" value="${f.to}" aria-label="Sampai tanggal">
-        <select class="input" id="fjenis" aria-label="Jenis"><option value="">Semua jenis</option>${['Pemasukan', 'Pengeluaran', 'Pembayaran Kartu'].map(j => `<option ${f.jenis === j ? 'selected' : ''}>${j}</option>`).join('')}</select>
-        <select class="input" id="fkat" aria-label="Kategori"><option value="">Semua kategori</option>${allCats.map(c => `<option value="${c.ID}" ${f.kat === c.ID ? 'selected' : ''}>${esc(c.Nama)}</option>`).join('')}</select>
-        <select class="input" id="fsrc" aria-label="Sumber dana"><option value="">Semua sumber</option>${S.data.Akun.concat(S.data.Kartu_Kredit).map(a => `<option value="${a.ID}" ${f.src === a.ID ? 'selected' : ''}>${esc(sourceName(a.ID))}</option>`).join('')}</select>
-        <button class="btn btn-secondary" onclick="resetTrxFilter()" aria-label="Reset filter"><i class="bi bi-arrow-counterclockwise"></i></button>
-      </div>
-      <div class="choice-chips" style="margin-top:12px">
-        <button onclick="quickTrxFilter('month')">Bulan ini</button>
-        <button onclick="quickTrxFilter('lastmonth')">Bulan lalu</button>
-        <button onclick="quickTrxFilter('out')">Hanya pengeluaran</button>
-        <button onclick="quickTrxFilter('in')">Hanya pemasukan</button>
-      </div>
+    <div class="card trx-filter" style="margin-bottom:20px">
+      <div class="trx-mnav"><button class="btn-icon" onclick="shiftTrxMonth(-1)" aria-label="Bulan sebelumnya"><i class="bi bi-chevron-left"></i></button>
+        <button class="trx-mlabel" onclick="setTrxMonth('${thisYm()}')" title="Kembali ke bulan ini">${esc(label)}</button>
+        <button class="btn-icon" onclick="shiftTrxMonth(1)" aria-label="Bulan berikutnya"><i class="bi bi-chevron-right"></i></button></div>
+      <div class="seg trx-seg" role="tablist">${seg.map(([v, l]) => `<button role="tab" aria-selected="${f.jenis === v}" class="${f.jenis === v ? 'on' : ''}" onclick="setTrxJenis('${v}')">${l}</button>`).join('')}</div>
+      <div class="trx-search"><div class="input-ic f-search"><i class="bi bi-search"></i><input class="input" id="fq" placeholder="Cari keterangan, ID transaksi…" value="${esc(f.q)}" aria-label="Cari transaksi"></div>
+        <button class="btn btn-secondary trx-more" onclick="openTrxFilter()" aria-label="Filter lainnya"><i class="bi bi-sliders"></i>${extra ? `<span class="badge-n">${extra}</span>` : ''}</button></div>
     </div>
     <div id="trxResults"></div>`;
 
-  const onF = debounce(() => {
-    Object.assign(S.trx, { q: $('#fq').value.trim(), from: $('#ffrom').value, to: $('#fto').value, jenis: $('#fjenis').value, kat: $('#fkat').value, src: $('#fsrc').value, page: 1 });
-    renderTrxResults();
-  }, 180);
-  ['#fq', '#ffrom', '#fto', '#fjenis', '#fkat', '#fsrc'].forEach(s => { $(s).addEventListener('input', onF); $(s).addEventListener('change', onF); });
+  $('#fq').addEventListener('input', debounce(() => { S.trx.q = $('#fq').value.trim(); S.trx.page = 1; renderTrxResults(); }, 180));
   renderTrxResults();
 }
 
-function resetTrxFilter() { S.trx = { q: '', from: '', to: '', jenis: '', kat: '', src: '', page: 1, sort: 'Tanggal', dir: -1 }; renderTransaksi(); }
+function resetTrxFilter() { S.trx = { q: '', from: thisYm() + '-01', to: dateInYm(thisYm(), 31), jenis: '', kat: '', src: '', page: 1, sort: 'Tanggal', dir: -1, init: true }; renderTransaksi(); }
 function quickTrxFilter(k) {
   const m = thisYm();
   if (k === 'month') Object.assign(S.trx, { from: m + '-01', to: dateInYm(m, 31) });
