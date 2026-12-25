@@ -808,3 +808,4 @@ body.sb-collapsed .nav-dd .dd-caret { display: none; }
 .tx-amt { font-weight: 700; font-size: 14px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .tx-edit { width: 30px; height: 30px; font-size: 13px; flex-shrink: 0; }
 .tx-gap { width: 30px; flex-shrink: 0; }
+.tx-ico { font-size: 17px; width: 22px; text-align: center; flex-shrink: 0; }
