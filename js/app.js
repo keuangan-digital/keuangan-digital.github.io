@@ -1456,7 +1456,7 @@ function catRows(m, limit) {
     .sort((a, b) => b.total - a.total);
   if (limit && rows.length > limit) {
     const rest = rows.slice(limit - 1);
-    rows = rows.slice(0, limit - 1).concat([{ id: 'other', nama: 'Lainnya', warna: '#C9C9CF', total: rest.reduce((s, r) => s + r.total, 0), n: rest.reduce((s, r) => s + r.n, 0) }]);
+    rows = rows.slice(0, limit - 1).concat([{ id: 'other', nama: 'Kategori lain', warna: '#C9C9CF', total: rest.reduce((s, r) => s + r.total, 0), n: rest.reduce((s, r) => s + r.n, 0) }]);
   }
   /* Warna donat dibedakan jelas per urutan (bukan warna kategori yang sering mirip) */
   const PAL = ['#FF7A00', '#2563EB', '#16A34A', '#9333EA', '#E11D48', '#0891B2', '#EAB308', '#78716C'];
@@ -1563,8 +1563,8 @@ function renderDashboard() {
       </div>
       <div class="card">
         <div class="card-head"><div><h3>Kategori Belanja</h3><p>${fmtYm(m, true)}</p></div></div>
-        ${cat.rows.length ? `<div class="donut-wrap"><canvas id="dashDonut" aria-label="Diagram pengeluaran per kategori" role="img"></canvas>
-          <div class="donut-center"><div><small>TOTAL</small><b>${rpShort(cat.sum).replace('Rp ', '')}</b></div></div></div>${legendHtml(cat.rows)}`
+        ${cat.rows.length ? `<div class="donut-side"><div class="donut-wrap"><canvas id="dashDonut" aria-label="Diagram pengeluaran per kategori" role="img"></canvas>
+          <div class="donut-center"><div><small>TOTAL</small><b>${rpShort(cat.sum).replace('Rp ', '')}</b></div></div></div>${legendHtml(cat.rows)}</div>`
           : emptyState('bi-pie-chart', 'Belum ada pengeluaran', 'Catat pengeluaran untuk melihat distribusinya.')}
       </div>
     </div>
@@ -2154,7 +2154,7 @@ function renderLaporan() {
       </div>
       <div class="card">
         <div class="card-head"><div><h3>Proporsi Pengeluaran</h3><p>Per kategori — ${fmtYm(m, true)}</p></div></div>
-        ${cat.rows.length ? `<div class="donut-wrap"><canvas id="lapDonut" role="img" aria-label="Diagram kategori"></canvas><div class="donut-center"><div><small>TOTAL BELANJA</small><b>${rpShort(cat.sum)}</b></div></div></div>${legendHtml(cat.rows)}`
+        ${cat.rows.length ? `<div class="donut-side"><div class="donut-wrap"><canvas id="lapDonut" role="img" aria-label="Diagram kategori"></canvas><div class="donut-center"><div><small>TOTAL</small><b>${rpShort(cat.sum).replace('Rp ', '')}</b></div></div></div>${legendHtml(cat.rows)}</div>`
           : emptyState('bi-pie-chart', 'Belum ada data', 'Belum ada pengeluaran bulan ini.')}
       </div>
     </div>
