@@ -1366,6 +1366,19 @@ function usageCount(sheet, id) {
   return 0;
 }
 
+/* Menu ⋯ di kepala Detail Kartu */
+function toggleKdMenu(e) {
+  if (e) e.stopPropagation();
+  const m = $('#kdMenu'); if (!m) return;
+  if (m.hidden) { m.hidden = false; $('#kdMoreBtn').setAttribute('aria-expanded', 'true'); setTimeout(() => document.addEventListener('click', closeKdMenu, { once: true }), 0); }
+  else closeKdMenu();
+}
+function closeKdMenu() { const m = $('#kdMenu'); if (m) m.hidden = true; const b = $('#kdMoreBtn'); if (b) b.setAttribute('aria-expanded', 'false'); }
+function setKartuStatus(id, st) {
+  const k = findBy('Kartu_Kredit', id); if (!k) return;
+  commit([up('Kartu_Kredit', Object.assign({}, k, { Status: st }))], st === 'Aktif' ? 'Kartu diaktifkan' : 'Kartu dinonaktifkan');
+}
+
 async function deleteRow(sheet, id, label) {
   const used = usageCount(sheet, id);
   if (used) {
@@ -1943,10 +1956,16 @@ function renderKartuDetail() {
 
   $('#page-kartuDetail').innerHTML = `
     <button class="btn-link" onclick="navigateTo('kartu')" style="margin-bottom:12px"><i class="bi bi-arrow-left"></i> Kembali ke daftar kartu</button>
-    <div class="card" style="margin-bottom:20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+    <div class="card kd-head">
       ${cardSkin(k) ? ccThumb(k, 'lg') : '<span class="ic-sq" style="width:56px;height:56px;font-size:24px"><i class="bi bi-bank"></i></span>'}
-      <div style="flex:1;min-width:200px"><h1 style="font-size:24px">${esc(k.Nama)} <span class="muted" style="font-size:16px;font-weight:600">(•••• ${esc(k.Digit4)})</span> <span class="pill pill-ok">Aktif</span></h1><p class="muted" style="margin:4px 0 0">${esc(k.Bank)}</p></div>
-      <button class="btn btn-secondary" onclick="openCrud('Kartu_Kredit','${k.ID}')"><i class="bi bi-pencil"></i> Ubah Kartu</button>
+      <div class="kd-info"><h1>${esc(k.Nama)}</h1><div class="kd-sub">${esc(k.Bank)} • •••• ${esc(k.Digit4)}</div>
+        <div class="kd-st">${isActive(k) ? '<span class="pill pill-ok">Aktif</span>' : '<span class="pill pill-gray">Nonaktif</span>'}</div></div>
+      <button class="kd-more" id="kdMoreBtn" onclick="toggleKdMenu(event)" aria-label="Opsi kartu" aria-haspopup="menu" aria-expanded="false"><i class="bi bi-three-dots"></i></button>
+      <div class="kd-menu" id="kdMenu" role="menu" hidden>
+        <button role="menuitem" onclick="closeKdMenu(); openCrud('Kartu_Kredit','${k.ID}')"><i class="bi bi-pencil"></i> Ubah kartu</button>
+        <button role="menuitem" onclick="closeKdMenu(); setKartuStatus('${k.ID}', '${isActive(k) ? 'Nonaktif' : 'Aktif'}')"><i class="bi bi-${isActive(k) ? 'pause-circle' : 'play-circle'}"></i> ${isActive(k) ? 'Nonaktifkan' : 'Aktifkan'}</button>
+        <button role="menuitem" class="danger" onclick="closeKdMenu(); deleteRow('Kartu_Kredit','${k.ID}','${jsq(k.Nama)}')"><i class="bi bi-trash"></i> Hapus</button>
+      </div>
     </div>
     <div class="grid g-4 pair-sm">
       <div class="card"><div class="stat-top"><span class="stat-label">Tanggal cetak</span><i class="bi bi-calendar3 muted"></i></div><div class="stat-value" style="font-size:20px">Tgl ${k.TglCetak} setiap bulan</div><div class="hint"><i class="bi bi-clock"></i> Cetak berikutnya: ${fmtDate(nextCetak)}</div></div>
@@ -2838,7 +2857,7 @@ async function submitChangePassword(e) {
 /* ───────────── BOOT ───────────── */
 function bindGlobal() {
   $$('[data-nav]').forEach(b => b.addEventListener('click', () => { if (b.id === 'setDdBtn') { toggleSetDropdown('side'); return; } closeAllOverlays(); navigateTo(b.dataset.nav); }));
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAllOverlays(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeKdMenu(); closeAllOverlays(); } });
   window.addEventListener('online', () => { flushQueue(); if (S.ready && !S.queue.length) loadFromServer(true); });
   window.addEventListener('resize', debounce(() => { if (S.page === 'transaksi') renderTrxResults(); }, 300));
   // Muat ulang data saat kembali ke tab setelah lama (mis. ganti hari)

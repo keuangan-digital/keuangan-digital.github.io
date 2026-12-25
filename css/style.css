@@ -977,3 +977,22 @@ body.sb-collapsed .nav-dd .dd-caret { display: none; }
 
 /* Pil Lunas di Ringkasan Kartu Kredit: hijau, tulisan hitam */
 .pill.pill-lunas { background: #4ADE80; color: #111; }
+
+/* Kepala Detail Kartu (satu baris + menu ⋯) */
+.kd-head { position: relative; display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+.kd-info { flex: 1; min-width: 0; }
+.kd-info h1 { font-size: 22px; margin: 0; line-height: 1.2; }
+.kd-sub { color: var(--text-2); font-size: 14px; margin-top: 2px; }
+.kd-st { margin-top: 8px; }
+.kd-more { align-self: flex-start; flex: none; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface); color: var(--text-2); display: grid; place-items: center; font-size: 18px; cursor: pointer; }
+.kd-more:hover, .kd-more[aria-expanded="true"] { background: var(--surface-2, #F1F1F3); color: var(--text); }
+.kd-menu { position: absolute; right: 16px; top: 62px; z-index: 30; min-width: 180px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.14); padding: 6px; }
+.kd-menu button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 12px; border: 0; background: none; border-radius: 9px; font: inherit; font-size: 14px; color: var(--text); text-align: left; cursor: pointer; }
+.kd-menu button:hover { background: var(--surface-2, #F1F1F3); }
+.kd-menu button.danger { color: var(--danger-ink, #C1121F); }
+@media (max-width: 767px) {
+  .kd-head { gap: 12px; }
+  .kd-head .cc-thumb, .kd-head > img { flex: none; }
+  .kd-info h1 { font-size: 18px; }
+  .kd-sub { font-size: 13px; }
+}
