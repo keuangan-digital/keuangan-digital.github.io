@@ -932,3 +932,26 @@ body.sb-collapsed .nav-dd .dd-caret { display: none; }
 .kom-row > i { color: var(--text-2); font-size: 13px; }
 .kom-row:hover .r-main > div { color: var(--primary-ink, #B85400); }
 .kom-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+
+/* Dashboard: pengingat dengan kotak tanggal */
+.rem-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 6px; }
+.rem-head h3 { margin: 0; }
+.rem-head .hint b { font-size: 15px; color: var(--text); }
+.rem-row { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 4px 12px; padding: 10px 0; border-bottom: 1px dashed var(--border); cursor: pointer; }
+.rem-row:last-child { border-bottom: 0; }
+.rem-date { width: 44px; border-radius: 11px; background: var(--surface-2, #F1F1F3); color: var(--text-2); text-align: center; padding: 5px 0; line-height: 1.1; }
+.rem-date b { display: block; font-size: 16px; }
+.rem-date small { font-size: 10px; text-transform: uppercase; letter-spacing: .04em; }
+.rem-row.bad .rem-date { background: #FDECEC; color: var(--danger-ink, #C1121F); }
+.rem-row.warn .rem-date { background: #FEF3C7; color: #B45309; }
+.rem-t { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rem-s { font-size: 12px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+.rem-row.bad .rem-when { color: var(--danger-ink, #C1121F); }
+.rem-row.warn .rem-when { color: #B45309; }
+.rem-amt { font-size: 14px; white-space: nowrap; }
+.rem-act { grid-column: 2 / -1; display: none; justify-content: flex-end; padding-top: 4px; }
+.rem-row.open .rem-act { display: flex; }
+.rem-row:hover .rem-t { color: var(--primary-ink, #B85400); }
+.rem-all { margin-top: 8px; margin-left: auto; display: flex; }
+[data-theme="dark"] .rem-row.bad .rem-date { background: rgba(193,18,31,.18); }
+[data-theme="dark"] .rem-row.warn .rem-date { background: rgba(245,158,11,.18); }

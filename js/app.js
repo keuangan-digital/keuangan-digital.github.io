@@ -695,6 +695,21 @@ function reminderRow(r, compact) {
     </div>`;
 }
 
+/** Baris pengingat dashboard: kotak tanggal di kiri; ketuk untuk memunculkan tombol aksi */
+function remDateRow(r) {
+  const d = toDate(r.due), st = r.days <= 0 ? 'bad' : r.days <= 3 ? 'warn' : '';
+  const when = r.days < 0 ? `${-r.days} hari lalu` : r.days === 0 ? 'hari ini' : r.days === 1 ? 'besok' : `${r.days} hari lagi`;
+  const action = r.type === 'input-kartu'
+    ? `<button class="btn btn-secondary btn-xs" onclick="event.stopPropagation(); openBillInput('${r.id}')">Input tagihan</button>`
+    : `<button class="btn btn-primary btn-xs" onclick="event.stopPropagation(); payReminder('${r.key}')"><i class="bi bi-check2-circle"></i> Tandai lunas</button>`;
+  return `<div class="rem-row ${st}" role="button" tabindex="0" aria-expanded="false" onclick="const o=this.classList.toggle('open'); this.setAttribute('aria-expanded', o)">
+    <div class="rem-date"><b>${d.getDate()}</b><small>${BULAN[d.getMonth()]}</small></div>
+    <div class="r-main"><div class="rem-t">${esc(r.title)}</div><div class="rem-s"><span class="rem-when">${when}</span> • ${esc(r.sub)}</div></div>
+    <div class="rem-amt num">${r.amount != null ? rp(r.amount) : ''}</div>
+    <div class="rem-act">${action}</div>
+  </div>`;
+}
+
 function renderDrawer() {
   const list = getReminders();
   const now = list.filter(r => r.days <= 0), soon = list.filter(r => r.days > 0);
@@ -1504,14 +1519,10 @@ function renderDashboard() {
           <div><div class="hint">Tingkat tabungan (bulan ini)</div><b style="color:var(--success-ink)">${savingRate}%</b></div>
         </div>
       </div>
-      <div class="card">
-        <div class="card-head">
-          <div class="card-title-ic"><span class="ic-sq sm"><i class="bi bi-bell"></i></span><div><h3>Pengingat Terdekat</h3><p>Jatuh tempo dalam jarak pengingat</p></div></div>
-          ${rem.length ? `<span class="pill pill-warn pill-dot">${rem.length}</span>` : ''}
-        </div>
-        ${rem.length ? `<div class="r-list">${rem.slice(0, 4).map(r => reminderRow(r, true)).join('')}</div>
-          ${dueTotal ? `<div class="callout" style="margin-top:14px"><i class="bi bi-exclamation-circle"></i><div style="flex:1">Total jatuh tempo ≤ 7 hari: <b>${rp(dueTotal)}</b></div></div>` : ''}
-          <button class="btn-link" style="margin-top:10px" onclick="openDrawer()">Lihat semua pengingat <i class="bi bi-arrow-right"></i></button>`
+      <div class="card rem-card">
+        <div class="rem-head"><h3>Pengingat</h3>${dueTotal ? `<span class="hint">Total <b class="num">${rp(dueTotal)}</b></span>` : ''}</div>
+        ${rem.length ? `<div class="rem-list">${rem.slice(0, 4).map(remDateRow).join('')}</div>
+          <button class="btn-link rem-all" onclick="openDrawer()">Lihat semua <i class="bi bi-arrow-right"></i></button>`
           : emptyState('bi-emoji-smile', 'Semua aman', 'Tidak ada tagihan yang mendekati jatuh tempo.')}
       </div>
     </div>
