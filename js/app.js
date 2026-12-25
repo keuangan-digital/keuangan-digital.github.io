@@ -729,6 +729,17 @@ function openModal(html, size) {
   setTimeout(() => { const f = card.querySelector('[autofocus], .modal-body input:not([type=file]), .modal-body select'); if (f && window.innerWidth > 767) f.focus(); }, 60);
 }
 function closeModal() { closeAllOverlays(); }
+/** Tombol + di navigasi bawah (HP): pilih yang ingin ditambahkan */
+function openFabMenu() {
+  const items = [
+    ['bi-receipt', 'Catat Transaksi', 'Pemasukan, pengeluaran, atau belanja kartu', 'closeModal(); openTrxForm()'],
+    ['bi-collection-play', 'Tambah Langganan', 'Netflix, Microsoft 365, dan layanan lain', "closeModal(); openCrud('Langganan')"],
+    ['bi-house-door', 'Tambah Tagihan Rumah', 'PLN, PDAM, Gas, PBB', "closeModal(); openCrud('Tagihan_Rutin')"],
+    ['bi-car-front', 'Tambah Kendaraan', 'Pengingat pajak tahunan & STNK', "closeModal(); openCrud('Kendaraan')"]
+  ];
+  openModal(`${modalHead('Tambah baru', '', 'bi-plus-lg')}
+    <div class="modal-body fab-menu">${items.map(([ic, t, d, fn]) => `<button class="fab-item" onclick="${fn}"><i class="bi ${ic}" aria-hidden="true"></i><span><b>${t}</b><small>${d}</small></span><i class="bi bi-chevron-right fab-go" aria-hidden="true"></i></button>`).join('')}</div>`);
+}
 
 function modalHead(title, sub, icon) {
   return `<div class="modal-head">
@@ -1942,7 +1953,7 @@ function renderTagihan() {
   $('#page-tagihan').innerHTML = `
     <div class="page-head">
       <div><span class="eyebrow"><i class="bi bi-bell"></i> Kewajiban rutin</span><h1>Tagihan &amp; Pengingat</h1><p>Kelola langganan digital, tagihan rumah tangga, dan pajak kendaraan dalam satu tempat.</p></div>
-      <div class="head-actions"><button class="btn btn-primary" onclick="openCrud('${addBtn[0]}')"><i class="bi bi-plus-lg"></i> ${addBtn[1]}</button></div>
+      <div class="head-actions"><button class="btn btn-primary hide-sm" onclick="openCrud('${addBtn[0]}')"><i class="bi bi-plus-lg"></i> ${addBtn[1]}</button></div>
     </div>
     <div class="tabs" role="tablist">
       <button class="tab ${tab === 'langganan' ? 'on' : ''}" onclick="S.tagihanTab='langganan'; renderTagihan()"><i class="bi bi-arrow-repeat"></i> Langganan <span class="cnt">${L.filter(isActive).length}</span></button>
