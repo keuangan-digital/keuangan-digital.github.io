@@ -1490,7 +1490,6 @@ function renderDashboard() {
   const months = lastMonths(6);
   const avgInc = months.reduce((s, x) => s + monthTotals(x).inc, 0) / 6, avgExp = months.reduce((s, x) => s + monthTotals(x).exp, 0) / 6;
   const nama = setting('namaPemilik', 'Pemilik');
-  const insight = buildInsight(t, tp, cat, rem);
 
   $('#page-dashboard').innerHTML = `
     <div class="page-head">
@@ -1584,7 +1583,7 @@ function renderDashboard() {
         </div>
       </div>`;
     })()}
-    ${insight ? `<div class="insight"><i class="bi bi-lightbulb"></i><div>${insight}</div></div>` : ''}`;
+`;
 
   drawBar('dashBar', 'dashBar', months, { area: true });
   if (cat.rows.length) drawDonut('dashDonut', 'dashDonut', cat.rows);
