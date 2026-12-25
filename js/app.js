@@ -1794,7 +1794,7 @@ function usageBlock(k, i) {
 }
 function billStatusPill(b) {
   if (!b) return '<span class="pill pill-gray">Belum ada tagihan</span>';
-  if (b.Status === 'Lunas') return '<span class="pill pill-ok pill-dot">Lunas</span>';
+  if (b.Status === 'Lunas') return '<span class="pill pill-lunas">Lunas</span>';
   if (b.Status === 'Sebagian') return '<span class="pill pill-warn pill-dot">Dibayar sebagian</span>';
   return '<span class="pill pill-warn pill-dot">Belum lunas</span>';
 }
