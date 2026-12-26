@@ -1480,8 +1480,16 @@ function catRows(m, limit) {
   return { rows, sum };
 }
 
+/** Nominal singkat tanpa "Rp": 10jt, 5,2jt, 850rb */
+function rpMini(n) {
+  const a = Math.abs(num(n)), sg = num(n) < 0 ? '-' : '', f = (x, d) => x.toLocaleString('id-ID', { maximumFractionDigits: d });
+  if (a >= 1e9) return sg + f(a / 1e9, 1) + 'M';
+  if (a >= 1e6) return sg + f(a / 1e6, 1) + 'jt';
+  if (a >= 1e3) return sg + Math.round(a / 1e3) + 'rb';
+  return sg + f(a, 0);
+}
 function legendHtml(rows) {
-  return `<div class="legend">${rows.map(r => `<div class="legend-row"><i class="sw" style="background:${esc(r.warna)}"></i><span class="nm">${esc(r.nama)}</span><span class="vl">${rp(r.total)}</span><span class="pc">${r.pct}%</span></div>`).join('')}</div>`;
+  return `<div class="legend">${rows.map(r => `<div class="legend-row"><i class="sw" style="background:${esc(r.warna)}"></i><span class="nm">${esc(r.nama)}</span><span class="vl" title="${rp(r.total)}">${rpMini(r.total)}</span><span class="pc">${r.pct}%</span></div>`).join('')}</div>`;
 }
 
 /* ───────────── HALAMAN: DASHBOARD ───────────── */
