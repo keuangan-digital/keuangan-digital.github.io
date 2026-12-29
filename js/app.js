@@ -169,6 +169,13 @@ async function flushQueue() {
   const item = S.queue[0];
   try {
     const res = await api('commitBatch', item.ops);
+    if (res && !res.success && /lock|timeout|sibuk|busy|too many/i.test(res.message || '')) {
+      // Server sedang memproses simpanan lain (antrean Sheets terkunci) → simpanan ini TIDAK dibuang, cukup dikirim ulang sebentar lagi
+      S.syncing = false; S.retry++;
+      setSync('sync');
+      setTimeout(flushQueue, Math.min(20000, 3000 * S.retry));
+      return;
+    }
     S.queue.shift();
     lsSet(LS.queue, S.queue);
     S.syncing = false;
