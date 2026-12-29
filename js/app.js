@@ -532,6 +532,7 @@ function autoPost() {
     periods.forEach(P => {
       const ex = S.data.Tagihan_Kartu.find(b => b.KartuID === k.ID && b.Periode === P);
       if (ex && ex.Sumber !== 'Otomatis') return; // diubah manual → dikunci
+      if (ex && ex.Status === 'Lunas') return; // sudah lunas → total dikunci (transaksi yang dicatat belakangan tidak mengubahnya)
       const total = Math.round(sums[P] || 0);
       if (!total) { if (ex && !num(ex.Dibayar)) ops.push(del('Tagihan_Kartu', ex.ID)); return; }
       const dib = ex ? num(ex.Dibayar) : 0;
@@ -1820,6 +1821,17 @@ function billStatusPill(b) {
   return '<span class="pill pill-warn pill-dot">Belum lunas</span>';
 }
 
+/** Tagihan dibayar sebagian karena ada transaksi periode itu yang baru dicatat SETELAH tanggal bayar → tampilkan agar mudah dicek */
+function lateAddedHint(k, b) {
+  if (!b || b.Status !== 'Sebagian' || !b.TglBayar) return '';
+  const late = cycleTx(k, b.Periode).filter(t => t.Dibuat && dstr(new Date(t.Dibuat)) > b.TglBayar);
+  if (!late.length) return '';
+  const sum = late.reduce((a, t) => a + num(t.Nominal), 0);
+  return `<div class="late-hint"><i class="bi bi-info-circle"></i><div>Kurang ${rp(num(b.Total) - num(b.Dibayar))} karena ${late.length} transaksi periode ini (${rp(sum)}) baru dicatat setelah Anda membayar ${fmtDate(b.TglBayar)}:
+    ${late.map(t => `<button class="btn-link" onclick="openTrxForm('${t.ID}')">${fmtDate(t.Tanggal)} · ${esc(t.Keterangan || '-')} · ${rp(t.Nominal)}</button>`).join('')}
+    <small>Kalau transaksi itu sebenarnya masuk tagihan berikutnya, ubah tanggalnya. Kalau tercatat ganda, hapus.</small></div></div>`;
+}
+
 function renderKartu() {
   const cards = S.data.Kartu_Kredit.filter(isActive);
   const infos = cards.map(k => ({ k, i: kartuInfo(k) }));
@@ -1855,6 +1867,7 @@ function renderKartu() {
           ${b ? `<div class="kv"><span>Total tagihan</span><b class="big">${rp(b.Total)}</b></div>
             <div class="kv"><span>Tagihan minimum</span><b>${rp(b.Minimum)}</b></div>
             ${num(b.Dibayar) ? `<div class="kv"><span>Sudah dibayar</span><b style="color:var(--success-ink)">${rp(b.Dibayar)}</b></div>` : ''}
+            ${lateAddedHint(k, b)}
             <hr class="divider"><div class="kv"><span>Jatuh tempo</span><b>${fmtDate(b.JatuhTempo)} ${b.Status !== 'Lunas' ? duePill(daysUntil(b.JatuhTempo)) : ''}</b></div>`
             : `<p class="hint" style="margin:6px 0 0">Tagihan pertama tercetak otomatis tgl ${k.TglCetak}.</p>`}
         </div>
